@@ -226,7 +226,7 @@ fun LazyListScope.AppResults(
             var offset = 0
             groupedApps.forEachIndexed { groupIndex, group ->
                 item(
-                    key = "apps-group-header-$groupIndex",
+                    key = "apps-group-header-${group.title}",
                     contentType = { "apps-group-header" },
                 ) {
                     AppGroupHeader(title = group.title, reverse = reverse)
@@ -234,7 +234,7 @@ fun LazyListScope.AppResults(
                 val groupOffset = offset
                 val localSelectedIndex = selectedIndex - groupOffset
                 ListResults(
-                    key = "apps-group-$groupIndex",
+                    key = "apps-group-${group.title}",
                     items = group.apps,
                     selectedIndex = if (localSelectedIndex in group.apps.indices) localSelectedIndex else -1,
                     itemContent = { app, showDetails, index ->
@@ -282,13 +282,13 @@ fun LazyListScope.AppResults(
             )
             groupedApps.forEachIndexed { groupIndex, group ->
                 item(
-                    key = "apps-group-header-$groupIndex",
+                    key = "apps-group-header-${group.title}",
                     contentType = { "apps-group-header" },
                 ) {
                     AppGroupHeader(title = group.title, reverse = reverse)
                 }
                 GridResults(
-                    key = "apps-group-$groupIndex",
+                    key = "apps-group-${group.title}",
                     items = group.apps,
                     itemContent = {
                         GridItem(

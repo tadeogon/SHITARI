@@ -87,6 +87,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.launcher.SharedLauncherActivity
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.launcher.search.SearchVM
@@ -125,6 +126,8 @@ private fun sectionLetter(label: String): String {
 fun NiagaraOverlay(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Open the keyboard right away (when the overlay was opened from the search bar). */
+    autoFocusSearch: Boolean = false,
 ) {
     val viewModel: SearchVM = viewModel()
     val context = LocalContext.current
@@ -148,8 +151,41 @@ fun NiagaraOverlay(
     val profileStates by viewModel.profileStates.collectAsState(emptyMap())
 
     LaunchedEffect(Unit) {
-        focusManager.clearFocus(force = true)
-        viewModel.search("", forceRestart = true)
+        // The app list is already loaded while the search is empty, so there is no
+        // need to restart the whole search (that used to run during the opening
+        // animation).
+        viewModel.search("")
+        if (autoFocusSearch) {
+            try {
+                focusRequester.requestFocus()
+            } catch (_: IllegalStateException) {
+            }
+        } else {
+            focusManager.clearFocus(force = true)
+        }
+    }
+
+    // Pressing the home button while the overlay is open closes it, like the
+    // normal app drawer does.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val currentCloseOverlay by androidx.compose.runtime.rememberUpdatedState(closeOverlay)
+    DisposableEffect(lifecycleOwner) {
+        var wasPaused = false
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> wasPaused = true
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
+                    val activity = context.findActivity() as? SharedLauncherActivity
+                    if (wasPaused && activity?.isNewIntent == true) {
+                        currentCloseOverlay()
+                    }
+                    wasPaused = false
+                }
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val visibleProfiles = remember(profiles, profileStates) {
@@ -217,18 +253,18 @@ fun NiagaraOverlay(
         }
     }
 
-    val currentLetter by remember(displayEntries) {
-        derivedStateOf {
-            val index = listState.firstVisibleItemIndex
-            displayEntries
-                .take((index + 1).coerceAtMost(displayEntries.size))
-                .lastOrNull { it is NiagaraEntry.Header }
-                ?.let { (it as NiagaraEntry.Header).letter }
+    // Letter of the section each list position belongs to, computed once per list
+    // instead of on every scroll frame.
+    val letterAt = remember(displayEntries) {
+        var current: String? = null
+        Array(displayEntries.size) { i ->
+            (displayEntries[i] as? NiagaraEntry.Header)?.let { current = it.letter }
+            current
         }
     }
-    var pressedLetter by remember { mutableStateOf<String?>(null) }
-    val activeLetter = pressedLetter ?: currentLetter
-    val haptic = LocalHapticFeedback.current
+    val currentLetter = remember(letterAt) {
+        derivedStateOf { letterAt.getOrNull(listState.firstVisibleItemIndex) }
+    }
 
     LaunchedEffect(selectedType) {
         if (displayEntries.isNotEmpty()) {
@@ -245,19 +281,6 @@ fun NiagaraOverlay(
         }
     }
 
-    val time by produceState(initialValue = LocalTime.now()) {
-        while (true) {
-            value = LocalTime.now()
-            delay(1000)
-        }
-    }
-    val dateText = remember {
-        LocalDate.now()
-            .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()))
-            .replaceFirstChar {
-                if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString()
-            }
-    }
     val darkTheme = LocalDarkTheme.current
     val view = LocalView.current
 
@@ -314,23 +337,7 @@ fun NiagaraOverlay(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
-                Column {
-                    Text(
-                        text = dateText.uppercase(Locale.getDefault()),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        letterSpacing = 1.4.sp,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = time.format(DateTimeFormatter.ofPattern("HH:mm")),
-                        fontSize = 64.sp,
-                        lineHeight = 68.sp,
-                        fontWeight = FontWeight.Light,
-                        letterSpacing = (-2).sp,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
+                NiagaraClock()
                 IconButton(
                     onClick = closeOverlay,
                     modifier = Modifier.padding(top = 2.dp),
@@ -546,93 +553,170 @@ fun NiagaraOverlay(
                     }
 
                     if (query.isBlank() && sectionStart.isNotEmpty()) {
-                        Column(
+                        NiagaraAlphabet(
+                            sectionStart = sectionStart,
+                            currentLetter = { currentLetter.value },
+                            onJump = { target -> scope.launch { listState.scrollToItem(target) } },
                             modifier = Modifier
                                 .align(Alignment.CenterEnd)
                                 .padding(end = 24.dp)
                                 .width(32.dp)
                                 .fillMaxHeight()
-                                .padding(vertical = 8.dp)
-                                .pointerInput(sectionStart) {
-                                    awaitEachGesture {
-                                        val down = awaitFirstDown(requireUnconsumed = false)
-                                        var lastTarget = -1
-
-                                        fun jumpTo(y: Float) {
-                                            val index = ((y / size.height) * 26)
-                                                .toInt()
-                                                .coerceIn(0, 25)
-                                            val key = ('A' + index).toString()
-                                            if (pressedLetter != key) {
-                                                pressedLetter = key
-                                                haptic.performHapticFeedback(
-                                                    HapticFeedbackType.TextHandleMove
-                                                )
-                                            }
-                                            val target = sectionStart[key] ?: return
-                                            if (target != lastTarget) {
-                                                lastTarget = target
-                                                scope.launch { listState.scrollToItem(target) }
-                                            }
-                                        }
-
-                                        jumpTo(down.position.y)
-                                        while (true) {
-                                            val event = awaitPointerEvent()
-                                            val change = event.changes
-                                                .firstOrNull { it.id == down.id } ?: break
-                                            if (!change.pressed) break
-                                            jumpTo(change.position.y)
-                                            change.consume()
-                                        }
-                                        pressedLetter = null
-                                    }
-                                },
-                            verticalArrangement = Arrangement.SpaceBetween,
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            for (letter in 'A'..'Z') {
-                                val key = letter.toString()
-                                val available = sectionStart.containsKey(key)
-                                val isActive = activeLetter == key
-                                val scale by animateFloatAsState(
-                                    targetValue = if (isActive) 1.35f else 1f,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessMedium,
-                                    ),
-                                    label = "alphabet-scale-$key",
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = key,
-                                        modifier = Modifier.graphicsLayer {
-                                            scaleX = scale
-                                            scaleY = scale
-                                            translationX = if (isActive) -2.dp.toPx() else 0f
-                                        },
-                                        fontSize = 10.sp,
-                                        lineHeight = 10.sp,
-                                        fontWeight = if (isActive) FontWeight.Bold
-                                        else FontWeight.Normal,
-                                        color = if (isActive) {
-                                            MaterialTheme.colorScheme.onBackground
-                                        } else if (available) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f)
-                                        },
-                                    )
-                                }
-                            }
-                        }
+                                .padding(vertical = 8.dp),
+                        )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Date and time at the top of the overlay. Lives in its own composable and only
+ * ticks once per minute, so the clock no longer redraws the whole app list every
+ * second. The date is recalculated on every tick, so it changes at midnight.
+ */
+@Composable
+private fun NiagaraClock() {
+    val now by produceState(initialValue = java.time.LocalDateTime.now()) {
+        while (true) {
+            value = java.time.LocalDateTime.now()
+            val second = value.second
+            val nano = value.nano
+            delay(((60 - second) * 1000L - nano / 1_000_000L).coerceAtLeast(200L))
+        }
+    }
+    val locale = Locale.getDefault()
+    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("EEEE d MMMM", locale) }
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
+    val date = now.toLocalDate()
+    val dateText = remember(date, locale) {
+        date.format(dateFormatter)
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+            .uppercase(locale)
+    }
+    Column {
+        Text(
+            text = dateText,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            letterSpacing = 1.4.sp,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = now.format(timeFormatter),
+            fontSize = 64.sp,
+            lineHeight = 68.sp,
+            fontWeight = FontWeight.Light,
+            letterSpacing = (-2).sp,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+    }
+}
+
+/**
+ * Letter strip on the right edge. Sliding the finger over it jumps through the
+ * list. It is its own composable so that a letter change only redraws the strip,
+ * not the whole overlay.
+ */
+@Composable
+private fun NiagaraAlphabet(
+    sectionStart: Map<String, Int>,
+    currentLetter: () -> String?,
+    onJump: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    var pressedLetter by remember { mutableStateOf<String?>(null) }
+    val letters = remember(sectionStart) {
+        buildList {
+            for (c in 'A'..'Z') add(c.toString())
+            // Apps that start with a number or symbol used to be unreachable.
+            if (sectionStart.containsKey("#")) add("#")
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .pointerInput(sectionStart, letters) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var lastTarget = -1
+
+                    fun jumpTo(y: Float) {
+                        val index = ((y / size.height) * letters.size)
+                            .toInt()
+                            .coerceIn(0, letters.lastIndex)
+                        val key = letters[index]
+                        if (pressedLetter != key) {
+                            pressedLetter = key
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                        // Letters without apps jump to the closest letter that has
+                        // some (first the next ones, then the previous ones).
+                        val target = sectionStart[key]
+                            ?: letters.drop(index + 1).firstNotNullOfOrNull { sectionStart[it] }
+                            ?: letters.take(index).asReversed().firstNotNullOfOrNull { sectionStart[it] }
+                            ?: return
+                        if (target != lastTarget) {
+                            lastTarget = target
+                            onJump(target)
+                        }
+                    }
+
+                    jumpTo(down.position.y)
+                    down.consume()
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes
+                            .firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) break
+                        jumpTo(change.position.y)
+                        change.consume()
+                    }
+                    pressedLetter = null
+                }
+            },
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val activeLetter = pressedLetter ?: currentLetter()
+        for (key in letters) {
+            val available = sectionStart.containsKey(key)
+            val isActive = activeLetter == key
+            val scale by animateFloatAsState(
+                targetValue = if (isActive) 1.35f else 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                ),
+                label = "alphabet-scale",
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = key,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = if (isActive) -2.dp.toPx() else 0f
+                    },
+                    fontSize = 10.sp,
+                    lineHeight = 10.sp,
+                    fontWeight = if (isActive) FontWeight.Bold
+                    else FontWeight.Normal,
+                    color = if (isActive) {
+                        MaterialTheme.colorScheme.onBackground
+                    } else if (available) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f)
+                    },
+                )
             }
         }
     }
