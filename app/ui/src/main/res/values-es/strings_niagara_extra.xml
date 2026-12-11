@@ -7,4 +7,6 @@
     <string name="preference_niagara_frequent_apps">Apps más usadas arriba</string>
     <string name="preference_niagara_frequent_apps_summary">Las 5 apps que más abrís aparecen primero</string>
     <string name="niagara_more_apps">+%1$d más</string>
+    <string name="niagara_draw_search">Buscar dibujando letras</string>
+    <string name="niagara_draw_hint">Dibujá una letra</string>
 </resources>

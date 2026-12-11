@@ -151,6 +151,7 @@ fun NiagaraOverlay(
     }
 
     var query by rememberSaveable { mutableStateOf("") }
+    var drawMode by rememberSaveable { mutableStateOf(false) }
     var selectedProfileIndex by rememberSaveable { mutableIntStateOf(-1) }
 
     val apps = viewModel.appResults
@@ -217,15 +218,21 @@ fun NiagaraOverlay(
         else -> apps
     }
 
-    val sortedApps by remember(query, sourceApps) {
+    val sortedApps by remember(query, sourceApps, drawMode) {
         derivedStateOf {
             val collator = Collator.getInstance(Locale.getDefault())
             val normalizedQuery = query.trim()
             sourceApps
                 .distinctBy { it.key }
                 .filter {
-                    normalizedQuery.isEmpty() ||
-                            (it.labelOverride ?: it.label).contains(normalizedQuery, ignoreCase = true)
+                    val label = it.labelOverride ?: it.label
+                    when {
+                        normalizedQuery.isEmpty() -> true
+                        // Al dibujar letras: apps cuyo nombre (o alguna palabra) empieza así
+                        drawMode -> label.split(' ', '-', '_', '.')
+                            .any { word -> word.startsWith(normalizedQuery, ignoreCase = true) }
+                        else -> label.contains(normalizedQuery, ignoreCase = true)
+                    }
                 }
                 .sortedWith(
                     compareBy(collator) { it.labelOverride ?: it.label }
@@ -309,7 +316,10 @@ fun NiagaraOverlay(
     }
 
     BackHandler {
-        if (query.isNotEmpty()) {
+        if (drawMode) {
+            drawMode = false
+            query = ""
+        } else if (query.isNotEmpty()) {
             query = ""
             focusManager.clearFocus()
         } else {
@@ -434,6 +444,22 @@ fun NiagaraOverlay(
                         ),
                     )
                 }
+                if (query.isEmpty()) {
+                    IconButton(
+                        onClick = {
+                            focusManager.clearFocus(force = true)
+                            drawMode = true
+                        },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.shitari_draw_24px),
+                            contentDescription = stringResource(R.string.niagara_draw_search),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
                 if (query.isNotEmpty()) {
                     IconButton(
                         onClick = {
@@ -548,7 +574,7 @@ fun NiagaraOverlay(
                             start = if (alphabetLeft) 64.dp else 4.dp,
                             top = 4.dp,
                             end = if (alphabetLeft) 4.dp else 64.dp,
-                            bottom = 32.dp,
+                            bottom = if (drawMode) 340.dp else 32.dp,
                         ),
                     ) {
                         items(
@@ -592,7 +618,7 @@ fun NiagaraOverlay(
                         }
                     }
 
-                    if (query.isBlank() && sectionStart.isNotEmpty()) {
+                    if (query.isBlank() && sectionStart.isNotEmpty() && !drawMode) {
                         NiagaraAlphabet(
                             sectionStart = sectionStart,
                             sectionApps = sectionApps,
@@ -614,6 +640,24 @@ fun NiagaraOverlay(
                     }
                 }
             }
+        }
+
+        if (drawMode) {
+            HandwritingPad(
+                query = query,
+                onLetter = { query += it.lowercaseChar() },
+                onBackspace = { query = query.dropLast(1) },
+                onClose = {
+                    drawMode = false
+                    query = ""
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .fillMaxWidth()
+                    .height(320.dp),
+            )
         }
     }
 }
