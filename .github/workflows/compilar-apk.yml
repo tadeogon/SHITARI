@@ -27,7 +27,7 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      # Clave FIJA: la misma debug.keystore de PC-TADEO, guardada como secreto DEBUG_KEYSTORE.
+      # Clave FIJA: la misma debug.keystore de la PC de la casa (DESKTOP-TMG2110), guardada como secreto DEBUG_KEYSTORE.
       # Así el APK de GitHub y el de la PC tienen la misma firma y el celu acepta la actualización.
       - name: Poner la clave fija
         env:
