@@ -77,18 +77,12 @@ fun AboutSettingsScreen() {
                         backStack.add(LicenseRoute())
                     }
                 )
-            }
-        }
-        item {
-            PreferenceCategory(title = stringResource(id = R.string.preference_category_donate)) {
                 Preference(
-                    icon = R.drawable.favorite_24px,
-                    title = "GitHub Sponsors",
-                    summary = "github.com/sponsors/MM2-0",
+                    title = stringResource(id = R.string.about_based_on),
+                    summary = "github.com/MM2-0/Kvaesitso",
                     onClick = {
-
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data = "https://github.com/sponsors/MM2-0".toUri()
+                            data = "https://github.com/MM2-0/Kvaesitso".toUri()
                         })
                     }
                 )
@@ -98,32 +92,11 @@ fun AboutSettingsScreen() {
             PreferenceCategory(title = stringResource(id = R.string.preference_category_links)) {
                 Preference(
                     icon = R.drawable.github,
-                    title = "GitHub",
-                    summary = "github.com/MM2-0/Kvaesitso",
+                    title = stringResource(id = R.string.about_shitari_repo),
+                    summary = "github.com/tadeogon/SHITARI",
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data = "https://github.com/MM2-0/Kvaesitso".toUri()
-                        })
-                    }
-                )
-                Preference(
-                    icon = R.drawable.telegram,
-                    title = stringResource(id = R.string.preference_about_telegram),
-                    summary = "t.me/Kvaesitso",
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data = "https://t.me/Kvaesitso".toUri()
-                        })
-                    }
-                )
-                Preference(
-                    icon = R.drawable.fdroid,
-                    title = stringResource(id = R.string.preference_about_fdroid),
-                    summary = "fdroid.mm20.de",
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data =
-                                "https://fdroid.mm20.de".toUri()
+                            data = "https://github.com/tadeogon/SHITARI".toUri()
                         })
                     }
                 )

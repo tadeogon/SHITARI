@@ -18,9 +18,15 @@
     <string name="preference_organize_apps">Organize apps</string>
     <string name="preference_organize_apps_summary">Change labels and categories</string>
     <string name="preference_app_drawer_style">App drawer style</string>
-    <string name="preference_app_drawer_style_kvaesitso">Kvaesitso</string>
-    <string name="preference_app_drawer_style_niagara">Niagara</string>
+    <string name="preference_app_drawer_style_kvaesitso">Grid</string>
+    <string name="preference_app_drawer_style_niagara">List</string>
     <string name="preference_app_drawer_grouping">Group apps</string>
     <string name="preference_app_drawer_grouping_categories">By category</string>
     <string name="preference_app_drawer_grouping_alphabetical">Alphabetically</string>
+    <string name="settings_brand_version">Version %1$s</string>
+    <string name="settings_group_personalize">Personalize</string>
+    <string name="settings_group_features">Features</string>
+    <string name="settings_group_system">System</string>
+    <string name="about_shitari_repo">SHITARI on GitHub</string>
+    <string name="about_based_on">Based on the open source launcher Kvaesitso (GPL-3.0)</string>
 </resources>
