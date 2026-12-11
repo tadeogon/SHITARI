@@ -1,0 +1,75 @@
+name: Compilar APK para el celu
+
+# Se ejecuta solo al subir cambios a inicio-niagara, o a mano desde la pestaña Actions
+# (botón "Run workflow", eligiendo cualquier rama).
+on:
+  push:
+    branches: [inicio-niagara]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: compilar-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      # Clave FIJA: la misma debug.keystore de PC-TADEO, guardada como secreto DEBUG_KEYSTORE.
+      # Así el APK de GitHub y el de la PC tienen la misma firma y el celu acepta la actualización.
+      - name: Poner la clave fija
+        env:
+          DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE" ]; then
+            echo "::error::Falta el secreto DEBUG_KEYSTORE. Sin él, el APK sale con otra firma y el celu no lo acepta."
+            exit 1
+          fi
+          mkdir -p ~/.android
+          echo "$DEBUG_KEYSTORE" | tr -d '\r\n ' | base64 -d > ~/.android/debug.keystore
+          echo "Huella de la clave (tiene que ser siempre la misma):"
+          keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -i SHA
+
+      # Número de versión por fecha y hora (UTC), igual que en compilar-e-instalar.ps1,
+      # para que cada APK nuevo sea "más nuevo" que el anterior.
+      - name: Número de versión
+        run: echo "VERSION_CODE_OVERRIDE=$(date -u +%Y%m%d%H)" >> "$GITHUB_ENV"
+
+      - name: Compilar APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:app:assembleDefaultDebug --no-daemon --stacktrace
+          cp app/app/build/outputs/apk/default/debug/app-default-debug.apk shitari.apk
+
+      - name: Guardar APK (pestaña Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: shitari-apk
+          path: shitari.apk
+
+      # Link fijo para bajar desde el celu, sin iniciar sesión:
+      #   inicio-niagara -> .../releases/download/ultima/shitari.apk
+      #   otra rama      -> .../releases/download/prueba/shitari.apk
+      - name: Publicar para bajar al celu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF_NAME" = "inicio-niagara" ]; then TAG=ultima; else TAG=prueba; fi
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" shitari.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "SHITARI ($TAG) - $GITHUB_REF_NAME" \
+            --notes "Rama $GITHUB_REF_NAME, commit ${GITHUB_SHA::7}, versión $VERSION_CODE_OVERRIDE. Bajar: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/shitari.apk"
+          echo "### Bajar al celu: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/shitari.apk" >> "$GITHUB_STEP_SUMMARY"
