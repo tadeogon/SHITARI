@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_style_studio">Estudio</string>
+    <string name="clock_studio_title">Estilo de la hora</string>
+    <string name="clock_studio_font">Fuente</string>
+    <string name="clock_studio_size">Tamaño</string>
+    <string name="clock_studio_weight">Grosor</string>
+    <string name="clock_studio_letter_spacing">Espacio entre números</string>
+    <string name="clock_studio_stacked">En dos líneas</string>
+    <string name="clock_studio_stacked_summary">Horas arriba y minutos abajo</string>
+    <string name="clock_studio_separator">Separador</string>
+    <string name="clock_studio_leading_zero">Cero adelante</string>
+    <string name="clock_studio_leading_zero_summary">Mostrar 09:30 en vez de 9:30</string>
+    <string name="clock_studio_am_pm">Mostrar a.m./p.m.</string>
+    <string name="clock_studio_soft_minutes">Minutos suaves</string>
+    <string name="clock_studio_soft_minutes_summary">Los minutos en un tono más claro</string>
+    <string name="clock_studio_italic">Cursiva</string>
+    <string name="clock_custom_color">Color del reloj</string>
+    <string name="clock_horizontal_position">Posición</string>
+    <string name="clock_position_start">Izquierda</string>
+    <string name="clock_position_center">Centro</string>
+    <string name="clock_position_end">Derecha</string>
+    <string name="clock_date_format">Formato de la fecha</string>
+    <string name="clock_date_format_default">Completa (con año)</string>
+    <string name="clock_date_format_day_month">Día, número y mes</string>
+    <string name="clock_date_format_short">Corta</string>
+    <string name="clock_date_format_numeric">Con números</string>
+    <string name="clock_date_format_weekday">Solo el día</string>
+    <string name="clock_date_uppercase">Fecha en mayúsculas</string>
+    <string name="clock_font_default">Del tema</string>
+    <string name="clock_font_modern">Moderna</string>
+    <string name="clock_font_rounded">Redondeada</string>
+    <string name="clock_font_condensed">Angosta</string>
+    <string name="clock_font_wide">Ancha</string>
+    <string name="clock_font_serif">Clásica</string>
+    <string name="clock_font_mono">Mono</string>
+    <string name="clock_font_handwriting">A mano</string>
+</resources>

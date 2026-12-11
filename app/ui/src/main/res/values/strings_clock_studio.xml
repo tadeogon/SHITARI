@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_style_studio">Studio</string>
+    <string name="clock_studio_title">Clock style</string>
+    <string name="clock_studio_font">Font</string>
+    <string name="clock_studio_size">Size</string>
+    <string name="clock_studio_weight">Weight</string>
+    <string name="clock_studio_letter_spacing">Letter spacing</string>
+    <string name="clock_studio_stacked">Two lines</string>
+    <string name="clock_studio_stacked_summary">Hours on top, minutes below</string>
+    <string name="clock_studio_separator">Separator</string>
+    <string name="clock_studio_leading_zero">Leading zero</string>
+    <string name="clock_studio_leading_zero_summary">Show 09:30 instead of 9:30</string>
+    <string name="clock_studio_am_pm">Show AM/PM</string>
+    <string name="clock_studio_soft_minutes">Soft minutes</string>
+    <string name="clock_studio_soft_minutes_summary">Minutes in a lighter tone</string>
+    <string name="clock_studio_italic">Italic</string>
+    <string name="clock_custom_color">Clock color</string>
+    <string name="clock_horizontal_position">Position</string>
+    <string name="clock_position_start">Left</string>
+    <string name="clock_position_center">Center</string>
+    <string name="clock_position_end">Right</string>
+    <string name="clock_date_format">Date format</string>
+    <string name="clock_date_format_default">Full (with year)</string>
+    <string name="clock_date_format_day_month">Weekday, day and month</string>
+    <string name="clock_date_format_short">Short</string>
+    <string name="clock_date_format_numeric">Numbers</string>
+    <string name="clock_date_format_weekday">Weekday only</string>
+    <string name="clock_date_uppercase">Date in capitals</string>
+    <string name="clock_font_default">Theme</string>
+    <string name="clock_font_modern">Modern</string>
+    <string name="clock_font_rounded">Rounded</string>
+    <string name="clock_font_condensed">Narrow</string>
+    <string name="clock_font_wide">Wide</string>
+    <string name="clock_font_serif">Classic</string>
+    <string name="clock_font_mono">Mono</string>
+    <string name="clock_font_handwriting">Handwritten</string>
+</resources>

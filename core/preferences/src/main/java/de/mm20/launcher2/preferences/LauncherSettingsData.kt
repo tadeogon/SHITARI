@@ -60,6 +60,11 @@ data class LauncherSettingsData internal constructor(
     val clockWidgetDatePart: Boolean = true,
     val clockWidgetFillHeight: Boolean = false,
     val clockWidgetAlignment: ClockWidgetAlignment = ClockWidgetAlignment.Bottom,
+    val clockWidgetStudio: ClockWidgetStyle.Studio = ClockWidgetStyle.Studio(),
+    val clockWidgetCustomColor: Int? = null,
+    val clockWidgetHorizontalAlignment: ClockWidgetHorizontalAlignment = ClockWidgetHorizontalAlignment.Center,
+    val clockWidgetDateFormat: ClockDateFormat = ClockDateFormat.Default,
+    val clockWidgetDateUppercase: Boolean = false,
 
     val homeScreenDock: Boolean = false,
     val homeScreenDockRows: Int = 1,
@@ -255,6 +260,7 @@ internal enum class ClockWidgetStyleEnum {
     Segment,
     Empty,
     Custom,
+    Studio,
 }
 
 @Serializable
@@ -300,6 +306,25 @@ sealed interface ClockWidgetStyle {
     @SerialName("empty")
     data object Empty : ClockWidgetStyle
 
+    /**
+     * Reloj de texto totalmente personalizable (SHITARI).
+     */
+    @Serializable
+    @SerialName("studio")
+    data class Studio(
+        val font: ClockFont = ClockFont.SansFlex,
+        val weight: Int = 700,
+        val size: Float = 1f,
+        val letterSpacing: Float = 0f,
+        val stacked: Boolean = true,
+        val separator: ClockSeparator = ClockSeparator.Colon,
+        val leadingZero: Boolean = true,
+        val showAmPm: Boolean = false,
+        val italic: Boolean = false,
+        val outlined: Boolean = false,
+        val softMinutes: Boolean = false,
+    ) : ClockWidgetStyle
+
     @Serializable
     @SerialName("custom")
     data class Custom(
@@ -314,6 +339,42 @@ enum class ClockWidgetColors {
     Auto,
     Light,
     Dark,
+}
+
+@Serializable
+enum class ClockFont {
+    Default,
+    SansFlex,
+    Rounded,
+    Condensed,
+    Wide,
+    Serif,
+    Mono,
+    Handwriting,
+}
+
+@Serializable
+enum class ClockSeparator {
+    Colon,
+    Dot,
+    Space,
+    None,
+}
+
+@Serializable
+enum class ClockWidgetHorizontalAlignment {
+    Start,
+    Center,
+    End,
+}
+
+@Serializable
+enum class ClockDateFormat {
+    Default,
+    DayMonth,
+    Short,
+    Numeric,
+    Weekday,
 }
 
 @Serializable

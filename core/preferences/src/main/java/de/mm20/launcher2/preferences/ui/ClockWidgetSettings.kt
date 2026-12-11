@@ -2,7 +2,9 @@ package de.mm20.launcher2.preferences.ui
 
 import de.mm20.launcher2.preferences.BatteryStatusVisibility
 import de.mm20.launcher2.preferences.ClockWidgetAlignment
+import de.mm20.launcher2.preferences.ClockDateFormat
 import de.mm20.launcher2.preferences.ClockWidgetColors
+import de.mm20.launcher2.preferences.ClockWidgetHorizontalAlignment
 import de.mm20.launcher2.preferences.ClockWidgetStyle
 import de.mm20.launcher2.preferences.ClockWidgetStyleEnum
 import de.mm20.launcher2.preferences.LauncherDataStore
@@ -96,6 +98,7 @@ class ClockWidgetSettings internal constructor(
                 ClockWidgetStyleEnum.Segment -> ClockWidgetStyle.Segment
                 ClockWidgetStyleEnum.Empty -> ClockWidgetStyle.Empty
                 ClockWidgetStyleEnum.Custom -> it.clockWidgetCustom
+                ClockWidgetStyleEnum.Studio -> it.clockWidgetStudio
             }
         }
 
@@ -108,6 +111,45 @@ class ClockWidgetSettings internal constructor(
     val custom: Flow<ClockWidgetStyle.Custom>
         get() = launcherDataStore.data.map { it.clockWidgetCustom }
 
+    val studio: Flow<ClockWidgetStyle.Studio>
+        get() = launcherDataStore.data.map { it.clockWidgetStudio }
+
+    val customColor: Flow<Int?>
+        get() = launcherDataStore.data.map { it.clockWidgetCustomColor }
+
+    fun setCustomColor(color: Int?) {
+        launcherDataStore.update {
+            it.copy(clockWidgetCustomColor = color)
+        }
+    }
+
+    val horizontalAlignment: Flow<ClockWidgetHorizontalAlignment>
+        get() = launcherDataStore.data.map { it.clockWidgetHorizontalAlignment }
+
+    fun setHorizontalAlignment(alignment: ClockWidgetHorizontalAlignment) {
+        launcherDataStore.update {
+            it.copy(clockWidgetHorizontalAlignment = alignment)
+        }
+    }
+
+    val dateFormat: Flow<ClockDateFormat>
+        get() = launcherDataStore.data.map { it.clockWidgetDateFormat }
+
+    fun setDateFormat(format: ClockDateFormat) {
+        launcherDataStore.update {
+            it.copy(clockWidgetDateFormat = format)
+        }
+    }
+
+    val dateUppercase: Flow<Boolean>
+        get() = launcherDataStore.data.map { it.clockWidgetDateUppercase }
+
+    fun setDateUppercase(uppercase: Boolean) {
+        launcherDataStore.update {
+            it.copy(clockWidgetDateUppercase = uppercase)
+        }
+    }
+
     fun setClockStyle(clockStyle: ClockWidgetStyle) {
         launcherDataStore.update {
             it.copy(
@@ -115,6 +157,7 @@ class ClockWidgetSettings internal constructor(
                 clockWidgetDigital1 = clockStyle as? ClockWidgetStyle.Digital1 ?: it.clockWidgetDigital1,
                 clockWidgetAnalog = clockStyle as? ClockWidgetStyle.Analog ?: it.clockWidgetAnalog,
                 clockWidgetCustom = clockStyle as? ClockWidgetStyle.Custom ?: it.clockWidgetCustom,
+                clockWidgetStudio = clockStyle as? ClockWidgetStyle.Studio ?: it.clockWidgetStudio,
             )
         }
     }
@@ -176,4 +219,5 @@ internal val ClockWidgetStyle.enumValue
         is ClockWidgetStyle.Segment -> ClockWidgetStyleEnum.Segment
         is ClockWidgetStyle.Empty -> ClockWidgetStyleEnum.Empty
         is ClockWidgetStyle.Custom -> ClockWidgetStyleEnum.Custom
+        is ClockWidgetStyle.Studio -> ClockWidgetStyleEnum.Studio
     }

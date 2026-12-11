@@ -10,12 +10,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import de.mm20.launcher2.ktx.tryStartActivity
+import de.mm20.launcher2.preferences.ClockDateFormat
+import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
+import org.koin.compose.koinInject
 import de.mm20.launcher2.ui.base.LocalTime
 import de.mm20.launcher2.ui.locals.LocalCalendarSystems
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +43,19 @@ class DatePartProvider : PartProvider {
 
         val primaryCal = calendars.first()
         val secondaryCal = calendars.getOrNull(1)
+
+        val clockSettings: ClockWidgetSettings = koinInject()
+        val dateFormat by clockSettings.dateFormat.collectAsState(initial = ClockDateFormat.Default)
+        val upperCaseDate by clockSettings.dateUppercase.collectAsState(initial = false)
+        val skeleton = when (dateFormat) {
+            ClockDateFormat.DayMonth -> "EEEE d MMMM"
+            ClockDateFormat.Short -> "EEE d MMM"
+            ClockDateFormat.Numeric -> "EEE dd/MM"
+            ClockDateFormat.Weekday -> "EEEE"
+            else -> "EEEE, MMMM d, yyyy"
+        }
+        val locale = Locale.getDefault()
+        fun String.applyCase(): String = if (upperCaseDate) this.uppercase(locale) else this
 
         TextButton(
             colors = ButtonDefaults.textButtonColors(
@@ -62,10 +80,12 @@ class DatePartProvider : PartProvider {
                     Text(
                         text = DateFormat.getInstanceForSkeleton(
                             primaryCal,
-                            "EEEE, MMMM d, yyyy",
+                            skeleton,
                             ULocale.getDefault(),
-                        ).format(date),
-                        style = MaterialTheme.typography.titleMedium
+                        ).format(date).applyCase(),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            letterSpacing = if (upperCaseDate) 0.12.em else MaterialTheme.typography.titleMedium.letterSpacing,
+                        )
                     )
 
                     if (secondaryCal != null) {
@@ -96,7 +116,7 @@ class DatePartProvider : PartProvider {
                             ULocale.getDefault(),
                         ).format(date)
                     Text(
-                        text = "$line1\n$line2",
+                        text = "$line1\n$line2".applyCase(),
                         lineHeight = 1.2.em,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Medium,
