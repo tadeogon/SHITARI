@@ -114,7 +114,7 @@
     <string name="preference_theme_dark">Oscuro</string>
     <string name="preference_screen_colors">Esquema de colores</string>
     <string name="preference_colors_default">SHITARI</string>
-    <string name="preference_screen_about">Sobre</string>
+    <string name="preference_screen_about">Acerca de</string>
     <string name="preference_version">Versión</string>
     <string name="preference_category_links">Enlaces</string>
     <string name="preference_category_licenses">Licencias de código abierto</string>

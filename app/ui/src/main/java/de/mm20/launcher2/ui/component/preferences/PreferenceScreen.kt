@@ -178,7 +178,9 @@ private fun PreferenceScreenTopBar(
             }
         },
         actions = {
-            if (helpUrl != null) {
+            // The help pages are the original project's website, which shows
+            // its name instead of SHITARI's, so the button stays hidden for them.
+            if (helpUrl != null && !helpUrl.contains("kvaesitso.mm20.de")) {
                 IconButton(onClick = {
                     CustomTabsIntent.Builder()
                         .setDefaultColorSchemeParams(
