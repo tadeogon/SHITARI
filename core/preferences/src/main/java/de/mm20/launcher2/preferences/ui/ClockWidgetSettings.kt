@@ -3,6 +3,7 @@ package de.mm20.launcher2.preferences.ui
 import de.mm20.launcher2.preferences.BatteryStatusVisibility
 import de.mm20.launcher2.preferences.ClockWidgetAlignment
 import de.mm20.launcher2.preferences.ClockDateFormat
+import de.mm20.launcher2.preferences.ClockProgress
 import de.mm20.launcher2.preferences.ClockWidgetColors
 import de.mm20.launcher2.preferences.ClockWidgetHorizontalAlignment
 import de.mm20.launcher2.preferences.ClockWidgetStyle
@@ -138,6 +139,15 @@ class ClockWidgetSettings internal constructor(
     fun setDateFormat(format: ClockDateFormat) {
         launcherDataStore.update {
             it.copy(clockWidgetDateFormat = format)
+        }
+    }
+
+    val progress: Flow<ClockProgress>
+        get() = launcherDataStore.data.map { it.clockWidgetProgress }
+
+    fun setProgress(progress: ClockProgress) {
+        launcherDataStore.update {
+            it.copy(clockWidgetProgress = progress)
         }
     }
 

@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.BatteryStatusVisibility
 import de.mm20.launcher2.preferences.ClockWidgetAlignment
+import de.mm20.launcher2.preferences.ClockProgress
 import de.mm20.launcher2.preferences.ClockWidgetColors
 import de.mm20.launcher2.preferences.ClockWidgetHorizontalAlignment
 import de.mm20.launcher2.preferences.ClockWidgetStyle
@@ -99,6 +100,7 @@ fun ClockWidget(
     val horizontalAlignment by clockSettings.horizontalAlignment.collectAsState(
         initial = ClockWidgetHorizontalAlignment.Center
     )
+    val progress by clockSettings.progress.collectAsState(initial = ClockProgress.Off)
     val time = LocalTime.current
 
     val darkColors =
@@ -200,6 +202,11 @@ fun ClockWidget(
                                 ) {
                                     Clock(clockStyle, false, darkColors)
                                 }
+
+                                ClockProgressBar(
+                                    mode = progress,
+                                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                                )
 
                                 if (partProvider != null) {
                                     DynamicZone(
@@ -431,6 +438,7 @@ fun ConfigureClockWidgetSheet(
         val horizontalAlignment by viewModel.horizontalAlignment.collectAsState()
         val dateFormat by viewModel.dateFormat.collectAsState()
         val dateUppercase by viewModel.dateUppercase.collectAsState()
+        val progress by viewModel.progress.collectAsState()
 
         Column(
             modifier = Modifier
@@ -570,6 +578,21 @@ fun ConfigureClockWidgetSheet(
                             onValueChanged = {
                                 viewModel.setShowSeconds(it)
                             }
+                        )
+                    }
+                    AnimatedVisibility(compact == false) {
+                        ListPreference(
+                            title = stringResource(R.string.clock_progress),
+                            icon = R.drawable.timer_24px,
+                            value = progress,
+                            onValueChanged = { viewModel.setProgress(it) },
+                            items = listOf(
+                                stringResource(R.string.clock_progress_off) to ClockProgress.Off,
+                                stringResource(R.string.clock_progress_day) to ClockProgress.Day,
+                                stringResource(R.string.clock_progress_week) to ClockProgress.Week,
+                                stringResource(R.string.clock_progress_month) to ClockProgress.Month,
+                                stringResource(R.string.clock_progress_year) to ClockProgress.Year,
+                            )
                         )
                     }
                     AnimatedVisibility(

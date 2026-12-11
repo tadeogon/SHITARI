@@ -65,6 +65,7 @@ data class LauncherSettingsData internal constructor(
     val clockWidgetHorizontalAlignment: ClockWidgetHorizontalAlignment = ClockWidgetHorizontalAlignment.Center,
     val clockWidgetDateFormat: ClockDateFormat = ClockDateFormat.Default,
     val clockWidgetDateUppercase: Boolean = false,
+    val clockWidgetProgress: ClockProgress = ClockProgress.Off,
 
     val homeScreenDock: Boolean = false,
     val homeScreenDockRows: Int = 1,
@@ -369,6 +370,15 @@ enum class ClockWidgetHorizontalAlignment {
     Start,
     Center,
     End,
+}
+
+@Serializable
+enum class ClockProgress {
+    Off,
+    Day,
+    Week,
+    Month,
+    Year,
 }
 
 @Serializable

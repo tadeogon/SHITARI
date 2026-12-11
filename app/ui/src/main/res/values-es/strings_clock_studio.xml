@@ -35,4 +35,14 @@
     <string name="clock_font_serif">Clásica</string>
     <string name="clock_font_mono">Mono</string>
     <string name="clock_font_handwriting">A mano</string>
+    <string name="clock_progress">Barra de progreso</string>
+    <string name="clock_progress_off">No mostrar</string>
+    <string name="clock_progress_day">Del día</string>
+    <string name="clock_progress_week">De la semana</string>
+    <string name="clock_progress_month">Del mes</string>
+    <string name="clock_progress_year">Del año</string>
+    <string name="clock_progress_day_label">Hoy</string>
+    <string name="clock_progress_week_label">Esta semana</string>
+    <string name="clock_progress_month_label">Este mes</string>
+    <string name="clock_progress_year_label">Este año</string>
 </resources>

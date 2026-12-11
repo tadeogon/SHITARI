@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.preferences.BatteryStatusVisibility
 import de.mm20.launcher2.preferences.ClockWidgetAlignment
 import de.mm20.launcher2.preferences.ClockDateFormat
+import de.mm20.launcher2.preferences.ClockProgress
 import de.mm20.launcher2.preferences.ClockWidgetColors
 import de.mm20.launcher2.preferences.ClockWidgetHorizontalAlignment
 import de.mm20.launcher2.preferences.ClockWidgetStyle
@@ -142,6 +143,13 @@ class ClockWidgetSettingsScreenVM : ViewModel(), KoinComponent {
 
     fun setDateFormat(format: ClockDateFormat) {
         settings.setDateFormat(format)
+    }
+
+    val progress = settings.progress
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ClockProgress.Off)
+
+    fun setProgress(progress: ClockProgress) {
+        settings.setProgress(progress)
     }
 
     val dateUppercase = settings.dateUppercase
