@@ -40,6 +40,11 @@ class EnterHomeTransitionManager {
                 return
             }
         }
+        // No icon to animate into: still answer the system right away.
+        // If the launcher never replies, the system's "go home" animation
+        // waits for an answer before it finishes, and the home screen stays
+        // unresponsive for a moment (very noticeable on Samsung phones).
+        gestureNavContract.sendEndPosition(null)
         currentTransition.tryEmit(EnterHomeTransition())
     }
 

@@ -10,6 +10,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -214,7 +216,12 @@ abstract class SharedLauncherActivity(
                             )
                         }
 
-                        val animMotionSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+                        // Short, fixed-length animation when returning home. The previous
+                        // spring took ~0.6 s to settle and made the home screen feel slow.
+                        val animMotionSpec = tween<Float>(
+                            durationMillis = 200,
+                            easing = FastOutSlowInEasing,
+                        )
                         LaunchedEffect(null) {
                             enterHomeTransitionManager
                                 .currentTransition
@@ -446,10 +453,10 @@ abstract class SharedLauncherActivity(
                                     .fillMaxSize()
                                     .graphicsLayer {
                                         scaleX =
-                                            0.5f + enterTransitionProgress.value * 0.005f
+                                            0.85f + enterTransitionProgress.value * 0.0015f
                                         scaleY =
-                                            0.5f + enterTransitionProgress.value * 0.005f
-                                        alpha = enterTransitionProgress.value * 0.01f
+                                            0.85f + enterTransitionProgress.value * 0.0015f
+                                        alpha = 0.3f + enterTransitionProgress.value * 0.007f
                                     }
                             )
 
