@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gesture_action_flashlight">Flashlight</string>
+    <string name="gesture_action_camera">Camera</string>
+    <string name="gesture_action_media_play_pause">Play / pause music</string>
+</resources>

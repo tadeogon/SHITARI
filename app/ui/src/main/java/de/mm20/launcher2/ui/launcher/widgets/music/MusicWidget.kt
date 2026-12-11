@@ -54,6 +54,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.StrokeCap
@@ -124,6 +126,21 @@ fun MusicWidget(widget: MusicWidget) {
         if (title == null && artist == null) {
             NoData()
         } else {
+          Box {
+            // Fondo con la carátula del disco desenfocada (SHITARI)
+            val backgroundArt = albumArt
+            if (backgroundArt != null) {
+                val bitmap = remember(backgroundArt) { backgroundArt.asImageBitmap() }
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .matchParentSize()
+                        .blur(48.dp)
+                        .alpha(0.35f),
+                )
+            }
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min)
             ) {
@@ -318,6 +335,7 @@ fun MusicWidget(widget: MusicWidget) {
                     }
                 }
             }
+          }
         }
 
         CompositionLocalProvider(

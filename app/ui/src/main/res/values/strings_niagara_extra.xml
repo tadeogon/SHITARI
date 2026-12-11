@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_niagara_letter_preview">Letter preview</string>
+    <string name="preference_niagara_letter_preview_summary">While sliding over the alphabet, see the apps of that letter and release on one to open it</string>
+    <string name="preference_niagara_alphabet_left">Alphabet on the left</string>
+    <string name="preference_niagara_alphabet_left_summary">Handy if you use the phone with your left hand</string>
+    <string name="preference_niagara_frequent_apps">Most used apps on top</string>
+    <string name="preference_niagara_frequent_apps_summary">Your 5 most opened apps appear first</string>
+    <string name="niagara_more_apps">+%1$d more</string>
+    <string name="niagara_draw_search">Draw letters to search</string>
+    <string name="niagara_draw_hint">Draw a letter</string>
+</resources>

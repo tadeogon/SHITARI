@@ -4,7 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.preferences.BatteryStatusVisibility
 import de.mm20.launcher2.preferences.ClockWidgetAlignment
+import de.mm20.launcher2.preferences.ClockDateFormat
+import de.mm20.launcher2.preferences.ClockProgress
 import de.mm20.launcher2.preferences.ClockWidgetColors
+import de.mm20.launcher2.preferences.ClockWidgetHorizontalAlignment
 import de.mm20.launcher2.preferences.ClockWidgetStyle
 import de.mm20.launcher2.preferences.TimeFormat
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
@@ -25,8 +28,14 @@ class ClockWidgetSettingsScreenVM : ViewModel(), KoinComponent {
         settings.setCompact(compact)
     }
 
-    val availableClockStyles = combine(settings.digital1, settings.analog, settings.custom) { digital1, analog, custom ->
+    val availableClockStyles = combine(
+        settings.digital1,
+        settings.analog,
+        settings.custom,
+        settings.studio,
+    ) { digital1, analog, custom, studio ->
         listOf(
+            studio,
             digital1,
             ClockWidgetStyle.Digital2,
             analog,
@@ -97,6 +106,10 @@ class ClockWidgetSettingsScreenVM : ViewModel(), KoinComponent {
         settings.setMusicPart(musicPart)
     }
 
+    fun setHeadphonesPart(headphonesPart: Boolean) {
+        settings.setHeadphonesPart(headphonesPart)
+    }
+
     fun setAlarmPart(alarmPart: Boolean) {
         settings.setAlarmPart(alarmPart)
     }
@@ -113,6 +126,41 @@ class ClockWidgetSettingsScreenVM : ViewModel(), KoinComponent {
 
     fun disableSmartspacer() {
         settings.setUseSmartspacer(false)
+    }
+
+    val customColor = settings.customColor
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    fun setCustomColor(color: Int?) {
+        settings.setCustomColor(color)
+    }
+
+    val horizontalAlignment = settings.horizontalAlignment
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ClockWidgetHorizontalAlignment.Center)
+
+    fun setHorizontalAlignment(alignment: ClockWidgetHorizontalAlignment) {
+        settings.setHorizontalAlignment(alignment)
+    }
+
+    val dateFormat = settings.dateFormat
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ClockDateFormat.Default)
+
+    fun setDateFormat(format: ClockDateFormat) {
+        settings.setDateFormat(format)
+    }
+
+    val progress = settings.progress
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), ClockProgress.Off)
+
+    fun setProgress(progress: ClockProgress) {
+        settings.setProgress(progress)
+    }
+
+    val dateUppercase = settings.dateUppercase
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
+
+    fun setDateUppercase(uppercase: Boolean) {
+        settings.setDateUppercase(uppercase)
     }
 
 }

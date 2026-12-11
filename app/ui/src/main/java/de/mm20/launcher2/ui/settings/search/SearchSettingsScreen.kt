@@ -81,6 +81,9 @@ fun SearchSettingsScreen() {
     val allApps by viewModel.allApps.collectAsStateWithLifecycle(null)
     val appDrawerStyle by viewModel.appDrawerStyle.collectAsStateWithLifecycle(null)
     val appDrawerGrouping by viewModel.appDrawerGrouping.collectAsStateWithLifecycle(null)
+    val niagaraAlphabetLeft by viewModel.niagaraAlphabetLeft.collectAsStateWithLifecycle(false)
+    val niagaraLetterPreview by viewModel.niagaraLetterPreview.collectAsStateWithLifecycle(true)
+    val niagaraFrequentApps by viewModel.niagaraFrequentApps.collectAsStateWithLifecycle(true)
     val appShortcuts by viewModel.appShortcuts.collectAsStateWithLifecycle(null)
     val calendar by viewModel.calendarSearch.collectAsStateWithLifecycle(null)
     val places by viewModel.placesSearch.collectAsStateWithLifecycle(null)
@@ -359,6 +362,31 @@ fun SearchSettingsScreen() {
                     },
                     icon = R.drawable.sort_24px
                 )
+                AnimatedVisibility(appDrawerStyle == AppDrawerStyle.Niagara) {
+                    Column {
+                        SwitchPreference(
+                            title = stringResource(R.string.preference_niagara_letter_preview),
+                            summary = stringResource(R.string.preference_niagara_letter_preview_summary),
+                            icon = R.drawable.visibility_24px,
+                            value = niagaraLetterPreview,
+                            onValueChanged = { viewModel.setNiagaraLetterPreview(it) },
+                        )
+                        SwitchPreference(
+                            title = stringResource(R.string.preference_niagara_alphabet_left),
+                            summary = stringResource(R.string.preference_niagara_alphabet_left_summary),
+                            icon = R.drawable.swap_horiz_24px,
+                            value = niagaraAlphabetLeft,
+                            onValueChanged = { viewModel.setNiagaraAlphabetLeft(it) },
+                        )
+                        SwitchPreference(
+                            title = stringResource(R.string.preference_niagara_frequent_apps),
+                            summary = stringResource(R.string.preference_niagara_frequent_apps_summary),
+                            icon = R.drawable.star_24px,
+                            value = niagaraFrequentApps,
+                            onValueChanged = { viewModel.setNiagaraFrequentApps(it) },
+                        )
+                    }
+                }
             }
         }
         item {
