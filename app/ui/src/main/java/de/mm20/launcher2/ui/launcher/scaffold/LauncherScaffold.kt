@@ -67,6 +67,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -264,6 +265,19 @@ internal class LauncherScaffoldState(
     initialIsSearchBarHidden: Boolean = false,
 ) {
     var onSearchRequested: ((NiagaraTrigger) -> Unit)? = null
+
+    /**
+     * Set once the current drag already asked for the Niagara overlay. Without it,
+     * every drag event of the same swipe (≈120 per second) would ask again.
+     * It also expires on its own after a short time, in case a drag never reports
+     * its end.
+     */
+    private var searchRequestedThisDrag = false
+    private var searchRequestedAt = 0L
+
+    private val isSearchRequestPending: Boolean
+        get() = searchRequestedThisDrag &&
+                android.os.SystemClock.uptimeMillis() - searchRequestedAt < 1500L
 
     private val rubberbandAnimationController = RubberbandScaffoldAnimationController(
         rubberbandThreshold = rubberbandThreshold,
@@ -489,12 +503,14 @@ internal class LauncherScaffoldState(
     suspend fun onDragStarted() {
         if (isLocked || currentZOffset > 0f) return
         isDragged = true
+        searchRequestedThisDrag = false
         offsetAnimatable.stop()
     }
 
 
     fun onDrag(offset: Offset) {
         if (isLocked || currentZOffset > 0f) return
+        if (isSearchRequestPending) return
         if (currentGesture == null || (!isSettledOnSecondaryPage && currentOffset.x.absoluteValue <= touchSlop && currentOffset.y.absoluteValue <= touchSlop)) {
             currentGesture = getSwipeDirection(config, offset)
         }
@@ -509,6 +525,8 @@ internal class LauncherScaffoldState(
         if (gesture.component is SearchComponent && onSearchRequested != null) {
             currentOffset3D = Offset3D.Zero
             currentGesture = null
+            searchRequestedThisDrag = true
+            searchRequestedAt = android.os.SystemClock.uptimeMillis()
             onSearchRequested?.invoke(NiagaraTrigger.SwipeDown)
             return
         }
@@ -586,7 +604,10 @@ internal class LauncherScaffoldState(
      */
     suspend fun onDragStopped(velocity: Velocity, disallowPageChange: Boolean = false) {
         isDragged = false
+        val searchWasRequested = isSearchRequestPending
+        searchRequestedThisDrag = false
         if (isLocked || currentZOffset > 0f) return
+        if (searchWasRequested) return
 
         val draggedGesture = currentGesture?.let { config[it] }
         if (draggedGesture?.component is SearchComponent && onSearchRequested != null) {
@@ -1020,6 +1041,7 @@ internal fun LauncherScaffold(
     config: ScaffoldConfiguration,
     onOpenNiagara: (() -> Unit)? = null,
     onSearchRequested: ((NiagaraTrigger) -> Unit)? = null,
+    isCovered: () -> Boolean = { false },
 ) {
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -1045,7 +1067,9 @@ internal fun LauncherScaffold(
     val hazeState = rememberHazeState()
 
     BoxWithConstraints(
-        modifier = modifier,
+        modifier = modifier.drawWithContent {
+            if (!isCovered()) drawContent()
+        },
     ) {
         val width = this.maxWidth
         val height = this.maxHeight
@@ -1494,10 +1518,12 @@ internal fun LauncherScaffold(
                     )
                 }
             }
-            if (onOpenNiagara != null &&
-                state.currentProgress == 0f &&
-                !state.isSearchBarFocused
-            ) {
+            // derivedStateOf: only recompose when the handle appears or disappears,
+            // not on every frame of a page swipe.
+            val showNiagaraHandle by remember(state) {
+                derivedStateOf { state.currentProgress == 0f && !state.isSearchBarFocused }
+            }
+            if (onOpenNiagara != null && showNiagaraHandle) {
                 NiagaraEdgeHandle(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
