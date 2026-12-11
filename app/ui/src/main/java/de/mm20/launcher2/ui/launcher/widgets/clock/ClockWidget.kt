@@ -779,6 +779,15 @@ fun ConfigureClockWidgetSheet(
                             }
                         )
                         SwitchPreference(
+                            title = stringResource(R.string.clock_headphones_part),
+                            summary = stringResource(R.string.clock_headphones_part_summary),
+                            icon = R.drawable.music_note_24px,
+                            value = parts?.headphones == true,
+                            onValueChanged = {
+                                viewModel.setHeadphonesPart(it)
+                            }
+                        )
+                        SwitchPreference(
                             title = stringResource(R.string.preference_clockwidget_alarm_part),
                             summary = stringResource(R.string.preference_clockwidget_alarm_part_summary),
                             icon = R.drawable.alarm_24px,

@@ -45,4 +45,6 @@
     <string name="clock_progress_week_label">Esta semana</string>
     <string name="clock_progress_month_label">Este mes</string>
     <string name="clock_progress_year_label">Este año</string>
+    <string name="clock_headphones_part">Al conectar auriculares</string>
+    <string name="clock_headphones_part_summary">Muestra tus apps de música cuando conectás auriculares con cable o Bluetooth</string>
 </resources>

@@ -19,6 +19,7 @@ data class ClockWidgetParts(
     val music: Boolean = false,
     val battery: BatteryStatusVisibility = BatteryStatusVisibility.Hide,
     val alarm: Boolean = false,
+    val headphones: Boolean = false,
 )
 
 class ClockWidgetSettings internal constructor(
@@ -40,6 +41,7 @@ class ClockWidgetSettings internal constructor(
                 music = it.clockWidgetMusicPart,
                 battery = it.clockWidgetBatteryPart,
                 alarm = it.clockWidgetAlarmPart,
+                headphones = it.clockWidgetHeadphonesPart,
             )
         }.distinctUntilChanged()
 
@@ -58,6 +60,12 @@ class ClockWidgetSettings internal constructor(
     fun setBatteryPart(batteryPart: BatteryStatusVisibility) {
         launcherDataStore.update {
             it.copy(clockWidgetBatteryPart = batteryPart)
+        }
+    }
+
+    fun setHeadphonesPart(headphonesPart: Boolean) {
+        launcherDataStore.update {
+            it.copy(clockWidgetHeadphonesPart = headphonesPart)
         }
     }
 

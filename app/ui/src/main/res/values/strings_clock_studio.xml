@@ -45,4 +45,6 @@
     <string name="clock_progress_week_label">This week</string>
     <string name="clock_progress_month_label">This month</string>
     <string name="clock_progress_year_label">This year</string>
+    <string name="clock_headphones_part">Headphones connected</string>
+    <string name="clock_headphones_part_summary">Show your music apps when you plug in headphones or connect Bluetooth earbuds</string>
 </resources>

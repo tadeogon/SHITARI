@@ -106,6 +106,10 @@ class ClockWidgetSettingsScreenVM : ViewModel(), KoinComponent {
         settings.setMusicPart(musicPart)
     }
 
+    fun setHeadphonesPart(headphonesPart: Boolean) {
+        settings.setHeadphonesPart(headphonesPart)
+    }
+
     fun setAlarmPart(alarmPart: Boolean) {
         settings.setAlarmPart(alarmPart)
     }

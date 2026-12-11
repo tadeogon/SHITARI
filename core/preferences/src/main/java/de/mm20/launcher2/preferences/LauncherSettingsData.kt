@@ -66,6 +66,7 @@ data class LauncherSettingsData internal constructor(
     val clockWidgetDateFormat: ClockDateFormat = ClockDateFormat.Default,
     val clockWidgetDateUppercase: Boolean = false,
     val clockWidgetProgress: ClockProgress = ClockProgress.Off,
+    val clockWidgetHeadphonesPart: Boolean = true,
 
     val homeScreenDock: Boolean = false,
     val homeScreenDockRows: Int = 1,
