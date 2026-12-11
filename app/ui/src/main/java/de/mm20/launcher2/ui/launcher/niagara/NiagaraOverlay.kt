@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -57,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -79,6 +82,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsControllerCompat
@@ -93,6 +97,11 @@ import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.launcher.search.SearchVM
 import de.mm20.launcher2.ui.launcher.search.common.SearchableItemVM
 import de.mm20.launcher2.ui.launcher.search.listItemViewModel
+import de.mm20.launcher2.preferences.ui.SearchUiSettings
+import de.mm20.launcher2.searchable.SavableSearchableRepository
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import org.koin.compose.koinInject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.Collator
@@ -106,7 +115,7 @@ import kotlin.math.roundToInt
 
 private sealed interface NiagaraEntry {
     data class Header(val letter: String) : NiagaraEntry
-    data class App(val app: Application) : NiagaraEntry
+    data class App(val app: Application, val frequent: Boolean = false) : NiagaraEntry
 }
 
 private data class NiagaraSection(
@@ -149,6 +158,12 @@ fun NiagaraOverlay(
     val privateApps = viewModel.privateSpaceAppResults
     val profiles by viewModel.profiles.collectAsState(emptyList())
     val profileStates by viewModel.profileStates.collectAsState(emptyMap())
+
+    val searchUiSettings: SearchUiSettings = koinInject()
+    val searchableRepository: SavableSearchableRepository = koinInject()
+    val alphabetLeft by searchUiSettings.niagaraAlphabetLeft.collectAsState(false)
+    val letterPreview by searchUiSettings.niagaraLetterPreview.collectAsState(true)
+    val showFrequent by searchUiSettings.niagaraFrequentApps.collectAsState(true)
 
     LaunchedEffect(Unit) {
         // The app list is already loaded while the search is empty, so there is no
@@ -229,8 +244,29 @@ fun NiagaraOverlay(
             .map { NiagaraSection(it.key, it.value) }
     }
 
-    val entries = remember(sections) {
+    val appKeys = remember(sortedApps) { sortedApps.map { it.key } }
+    val frequentKeys by remember(appKeys, showFrequent) {
+        if (showFrequent && appKeys.isNotEmpty()) {
+            searchableRepository.sortByRelevance(appKeys).map { it.take(MaxFrequentApps) }
+        } else {
+            flowOf(emptyList())
+        }
+    }.collectAsState(emptyList())
+    val frequentApps = remember(frequentKeys, sortedApps) {
+        val byKey = sortedApps.associateBy { it.key }
+        frequentKeys.mapNotNull { byKey[it] }
+    }
+
+    val sectionApps = remember(sections) {
+        sections.associate { it.letter to it.apps }
+    }
+
+    val entries = remember(sections, frequentApps) {
         buildList {
+            if (frequentApps.isNotEmpty()) {
+                add(NiagaraEntry.Header(FrequentHeader))
+                frequentApps.forEach { add(NiagaraEntry.App(it, frequent = true)) }
+            }
             sections.forEach { section ->
                 add(NiagaraEntry.Header(section.letter))
                 section.apps.forEach { add(NiagaraEntry.App(it)) }
@@ -509,9 +545,9 @@ fun NiagaraOverlay(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
-                            start = 4.dp,
+                            start = if (alphabetLeft) 64.dp else 4.dp,
                             top = 4.dp,
-                            end = 64.dp,
+                            end = if (alphabetLeft) 4.dp else 64.dp,
                             bottom = 32.dp,
                         ),
                     ) {
@@ -520,7 +556,11 @@ fun NiagaraOverlay(
                             key = {
                                 when (it) {
                                     is NiagaraEntry.Header -> "niagara-header-${it.letter}"
-                                    is NiagaraEntry.App -> "niagara-app-${it.app.key}"
+                                    is NiagaraEntry.App -> if (it.frequent) {
+                                        "niagara-freq-${it.app.key}"
+                                    } else {
+                                        "niagara-app-${it.app.key}"
+                                    }
                                 }
                             }
                         ) { entry ->
@@ -555,11 +595,18 @@ fun NiagaraOverlay(
                     if (query.isBlank() && sectionStart.isNotEmpty()) {
                         NiagaraAlphabet(
                             sectionStart = sectionStart,
+                            sectionApps = sectionApps,
+                            previewEnabled = letterPreview,
+                            onLeftSide = alphabetLeft,
                             currentLetter = { currentLetter.value },
                             onJump = { target -> scope.launch { listState.scrollToItem(target) } },
+                            onLaunched = { closeOverlay() },
                             modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .padding(end = 24.dp)
+                                .align(if (alphabetLeft) Alignment.CenterStart else Alignment.CenterEnd)
+                                .padding(
+                                    start = if (alphabetLeft) 8.dp else 0.dp,
+                                    end = if (alphabetLeft) 0.dp else 24.dp,
+                                )
                                 .width(32.dp)
                                 .fillMaxHeight()
                                 .padding(vertical = 8.dp),
@@ -614,20 +661,34 @@ private fun NiagaraClock() {
     }
 }
 
+private const val FrequentHeader = "★"
+private const val MaxFrequentApps = 5
+private const val MaxPreviewApps = 7
+
 /**
- * Letter strip on the right edge. Sliding the finger over it jumps through the
- * list. It is its own composable so that a letter change only redraws the strip,
- * not the whole overlay.
+ * Letter strip on the side of the list. Sliding the finger over it jumps through
+ * the list. With the letter preview on, a card with the apps of that letter shows
+ * up next to the finger: slide sideways onto an app and lift the finger to open it.
  */
 @Composable
 private fun NiagaraAlphabet(
     sectionStart: Map<String, Int>,
+    sectionApps: Map<String, List<Application>>,
+    previewEnabled: Boolean,
+    onLeftSide: Boolean,
     currentLetter: () -> String?,
     onJump: (Int) -> Unit,
+    onLaunched: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
     var pressedLetter by remember { mutableStateOf<String?>(null) }
+    var anchorY by remember { mutableStateOf(0f) }
+    var stripHeight by remember { mutableStateOf(0f) }
+    var highlighted by remember { mutableIntStateOf(-1) }
+    val launchers = remember { mutableMapOf<String, () -> Boolean>() }
+    val currentOnLaunched by androidx.compose.runtime.rememberUpdatedState(onLaunched)
     val letters = remember(sectionStart) {
         buildList {
             for (c in 'A'..'Z') add(c.toString())
@@ -636,89 +697,268 @@ private fun NiagaraAlphabet(
         }
     }
 
-    Column(
-        modifier = modifier
-            .pointerInput(sectionStart, letters) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    var lastTarget = -1
+    val previewHeaderHeight = 64.dp
+    val previewRowHeight = 52.dp
+    val previewPadding = 8.dp
+    val previewGap = 12.dp
 
-                    fun jumpTo(y: Float) {
-                        val index = ((y / size.height) * letters.size)
-                            .toInt()
-                            .coerceIn(0, letters.lastIndex)
-                        val key = letters[index]
-                        if (pressedLetter != key) {
-                            pressedLetter = key
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    fun previewApps(letter: String?): List<Application> =
+        letter?.let { sectionApps[it] }.orEmpty().take(MaxPreviewApps)
+
+    fun previewHeightPx(count: Int): Float = with(density) {
+        (previewHeaderHeight + previewRowHeight * count + previewPadding * 2).toPx()
+    }
+
+    fun previewTopPx(count: Int): Float {
+        val height = previewHeightPx(count)
+        val maxTop = (stripHeight - height).coerceAtLeast(0f)
+        return (anchorY - with(density) { previewHeaderHeight.toPx() } / 2f)
+            .coerceIn(0f, maxTop)
+    }
+
+    Box(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .onGloballyPositioned { stripHeight = it.size.height.toFloat() }
+                .pointerInput(sectionStart, letters, previewEnabled, onLeftSide, sectionApps) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var lastTarget = -1
+                        val sideThreshold = 20.dp.toPx()
+
+                        fun jumpTo(y: Float) {
+                            val index = ((y / size.height) * letters.size)
+                                .toInt()
+                                .coerceIn(0, letters.lastIndex)
+                            val key = letters[index]
+                            anchorY = y
+                            if (pressedLetter != key) {
+                                pressedLetter = key
+                                highlighted = -1
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            // Letters without apps jump to the closest letter that has
+                            // some (first the next ones, then the previous ones).
+                            val target = sectionStart[key]
+                                ?: letters.drop(index + 1).firstNotNullOfOrNull { sectionStart[it] }
+                                ?: letters.take(index).asReversed().firstNotNullOfOrNull { sectionStart[it] }
+                                ?: return
+                            if (target != lastTarget) {
+                                lastTarget = target
+                                onJump(target)
+                            }
                         }
-                        // Letters without apps jump to the closest letter that has
-                        // some (first the next ones, then the previous ones).
-                        val target = sectionStart[key]
-                            ?: letters.drop(index + 1).firstNotNullOfOrNull { sectionStart[it] }
-                            ?: letters.take(index).asReversed().firstNotNullOfOrNull { sectionStart[it] }
-                            ?: return
-                        if (target != lastTarget) {
-                            lastTarget = target
-                            onJump(target)
+
+                        fun isInPreview(x: Float): Boolean {
+                            if (!previewEnabled) return false
+                            return if (onLeftSide) x > size.width + sideThreshold
+                            else x < -sideThreshold
+                        }
+
+                        fun selectInPreview(y: Float) {
+                            val apps = previewApps(pressedLetter)
+                            if (apps.isEmpty()) {
+                                highlighted = -1
+                                return
+                            }
+                            val top = previewTopPx(apps.size) +
+                                    previewHeaderHeight.toPx() + previewPadding.toPx()
+                            val index = ((y - top) / previewRowHeight.toPx()).toInt()
+                            val newIndex = if (y >= top && index in apps.indices) index else -1
+                            if (newIndex != highlighted) {
+                                highlighted = newIndex
+                                if (newIndex >= 0) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                            }
+                        }
+
+                        jumpTo(down.position.y)
+                        down.consume()
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes
+                                .firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) break
+                            if (isInPreview(change.position.x)) {
+                                selectInPreview(change.position.y)
+                            } else {
+                                highlighted = -1
+                                jumpTo(change.position.y)
+                            }
+                            change.consume()
+                        }
+
+                        val selectedApp = previewApps(pressedLetter).getOrNull(highlighted)
+                        pressedLetter = null
+                        highlighted = -1
+                        if (selectedApp != null) {
+                            val launched = launchers[selectedApp.key]?.invoke() == true
+                            if (launched) currentOnLaunched()
                         }
                     }
-
-                    jumpTo(down.position.y)
-                    down.consume()
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes
-                            .firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) break
-                        jumpTo(change.position.y)
-                        change.consume()
-                    }
-                    pressedLetter = null
-                }
-            },
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val activeLetter = pressedLetter ?: currentLetter()
-        for (key in letters) {
-            val available = sectionStart.containsKey(key)
-            val isActive = activeLetter == key
-            val scale by animateFloatAsState(
-                targetValue = if (isActive) 1.35f else 1f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                ),
-                label = "alphabet-scale",
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = key,
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        translationX = if (isActive) -2.dp.toPx() else 0f
-                    },
-                    fontSize = 10.sp,
-                    lineHeight = 10.sp,
-                    fontWeight = if (isActive) FontWeight.Bold
-                    else FontWeight.Normal,
-                    color = if (isActive) {
-                        MaterialTheme.colorScheme.onBackground
-                    } else if (available) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f)
-                    },
+                },
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val activeLetter = pressedLetter ?: currentLetter()
+            for (key in letters) {
+                val available = sectionStart.containsKey(key)
+                val isActive = activeLetter == key
+                val scale by animateFloatAsState(
+                    targetValue = if (isActive) 1.35f else 1f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium,
+                    ),
+                    label = "alphabet-scale",
                 )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = key,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                            translationX = when {
+                                !isActive -> 0f
+                                onLeftSide -> 2.dp.toPx()
+                                else -> -2.dp.toPx()
+                            }
+                        },
+                        fontSize = 10.sp,
+                        lineHeight = 10.sp,
+                        fontWeight = if (isActive) FontWeight.Bold
+                        else FontWeight.Normal,
+                        color = if (isActive) {
+                            MaterialTheme.colorScheme.onBackground
+                        } else if (available) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f)
+                        },
+                    )
+                }
             }
         }
+
+        val letter = pressedLetter
+        val apps = previewApps(letter)
+        if (previewEnabled && letter != null && apps.isNotEmpty()) {
+            val total = sectionApps[letter]?.size ?: apps.size
+            val top = previewTopPx(apps.size)
+            val stripWidthPx = with(density) { 32.dp.toPx() }
+            val gapPx = with(density) { previewGap.toPx() }
+            Column(
+                modifier = Modifier
+                    .align(if (onLeftSide) Alignment.TopStart else Alignment.TopEnd)
+                    .offset {
+                        IntOffset(
+                            x = if (onLeftSide) (stripWidthPx + gapPx).roundToInt()
+                            else -(stripWidthPx + gapPx).roundToInt(),
+                            y = top.roundToInt(),
+                        )
+                    }
+                    .wrapContentWidth(
+                        align = if (onLeftSide) Alignment.Start else Alignment.End,
+                        unbounded = true,
+                    )
+                    .width(236.dp)
+                    .shadow(12.dp, RoundedCornerShape(24.dp))
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(previewPadding),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(previewHeaderHeight)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = letter,
+                        fontSize = 40.sp,
+                        lineHeight = 40.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (total > apps.size) {
+                        Text(
+                            text = stringResource(R.string.niagara_more_apps, total - apps.size),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                apps.forEachIndexed { index, app ->
+                    NiagaraPreviewRow(
+                        app = app,
+                        highlighted = index == highlighted,
+                        height = previewRowHeight,
+                        launchers = launchers,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NiagaraPreviewRow(
+    app: Application,
+    highlighted: Boolean,
+    height: androidx.compose.ui.unit.Dp,
+    launchers: MutableMap<String, () -> Boolean>,
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val iconSizePx = with(density) { 32.dp.roundToPx() }
+    val viewModel: SearchableItemVM = listItemViewModel(key = "niagara-preview-${app.key}")
+
+    LaunchedEffect(app, iconSizePx) {
+        viewModel.init(app, iconSizePx)
+    }
+    DisposableEffect(app.key, viewModel) {
+        launchers[app.key] = { viewModel.launch(context) }
+        onDispose { launchers.remove(app.key) }
+    }
+
+    val icon by viewModel.icon.collectAsStateWithLifecycle()
+    val background by androidx.compose.animation.animateColorAsState(
+        if (highlighted) MaterialTheme.colorScheme.secondaryContainer
+        else androidx.compose.ui.graphics.Color.Transparent,
+        label = "preview-row",
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(RoundedCornerShape(16.dp))
+            .background(background)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ShapedLauncherIcon(
+            size = 32.dp,
+            icon = { icon },
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = app.labelOverride ?: app.label,
+            style = MaterialTheme.typography.titleSmall,
+            color = if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer
+            else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

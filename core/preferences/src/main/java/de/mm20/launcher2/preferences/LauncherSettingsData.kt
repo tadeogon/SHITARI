@@ -81,6 +81,9 @@ data class LauncherSettingsData internal constructor(
 
     val appDrawerStyle: AppDrawerStyle = AppDrawerStyle.Kvaesitso,
     val appDrawerGrouping: AppDrawerGrouping = AppDrawerGrouping.Categories,
+    val niagaraAlphabetLeft: Boolean = false,
+    val niagaraLetterPreview: Boolean = true,
+    val niagaraFrequentApps: Boolean = true,
 
     val fileSearchProviders: Set<String> = setOf("local"),
 
