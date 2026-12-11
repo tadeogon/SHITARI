@@ -485,6 +485,18 @@ sealed interface GestureAction {
     @Serializable
     @SerialName("launcher_settings")
     data object LauncherSettings : GestureAction
+
+    @Serializable
+    @SerialName("flashlight")
+    data object Flashlight : GestureAction
+
+    @Serializable
+    @SerialName("camera")
+    data object Camera : GestureAction
+
+    @Serializable
+    @SerialName("media_play_pause")
+    data object MediaPlayPause : GestureAction
 }
 
 

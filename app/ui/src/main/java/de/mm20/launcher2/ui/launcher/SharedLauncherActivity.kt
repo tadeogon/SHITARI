@@ -73,6 +73,7 @@ import de.mm20.launcher2.ui.launcher.scaffold.components.LauncherSettingsCompone
 import de.mm20.launcher2.ui.launcher.scaffold.components.NotificationsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.PowerMenuComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.QuickSettingsComponent
+import de.mm20.launcher2.ui.launcher.scaffold.components.QuickActionComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.RecentsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.ScreenOffComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.SearchComponent
@@ -357,6 +358,30 @@ abstract class SharedLauncherActivity(
                                                     searchable
                                                 ),
                                                 animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
+                                            )
+
+                                            is GestureAction.Flashlight -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.Flashlight,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
+                                            )
+
+                                            is GestureAction.Camera -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.Camera,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
+                                            )
+
+                                            is GestureAction.MediaPlayPause -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.MediaPlayPause,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
                                             )
 
                                             is GestureAction.LauncherSettings -> ScaffoldGesture(

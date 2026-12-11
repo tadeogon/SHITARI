@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gesture_action_flashlight">Linterna</string>
+    <string name="gesture_action_camera">Cámara</string>
+    <string name="gesture_action_media_play_pause">Pausar / seguir la música</string>
+</resources>
