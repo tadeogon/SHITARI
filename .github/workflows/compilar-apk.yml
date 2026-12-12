@@ -4,7 +4,7 @@ name: Compilar APK para el celu
 # (botón "Run workflow", eligiendo cualquier rama).
 on:
   push:
-    branches: [inicio-niagara, claude/project-thread-y7ww0o]
+    branches: [inicio-niagara]
   workflow_dispatch:
 
 permissions:
