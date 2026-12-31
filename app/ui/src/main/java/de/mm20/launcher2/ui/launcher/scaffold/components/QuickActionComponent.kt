@@ -105,26 +105,56 @@ internal class QuickActionComponent(
  * Prende y apaga la linterna. No necesita permiso de cámara.
  */
 internal object Torch {
-    private var enabled = false
+    /** Estado real de la linterna, o null si el sistema todavía no lo informó. */
+    private var enabled: Boolean? = null
     private var callbackRegistered = false
+    private var togglePending = false
 
     fun toggle(context: Context) {
-        val cameraManager = context.getSystemService(CameraManager::class.java) ?: return
+        val cameraManager = context.applicationContext
+            .getSystemService(CameraManager::class.java) ?: return
         try {
             val cameraId = cameraManager.cameraIdList.firstOrNull { id ->
                 cameraManager.getCameraCharacteristics(id)
                     .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
             } ?: return
-            if (!callbackRegistered) {
-                cameraManager.registerTorchCallback(object : CameraManager.TorchCallback() {
-                    override fun onTorchModeChanged(id: String, on: Boolean) {
-                        if (id == cameraId) enabled = on
-                    }
-                }, Handler(Looper.getMainLooper()))
-                callbackRegistered = true
+            val current = enabled
+            if (current != null) {
+                set(cameraManager, cameraId, !current)
+                return
             }
-            enabled = !enabled
-            cameraManager.setTorchMode(cameraId, enabled)
+            // La primera vez hay que esperar a que el sistema diga si ya estaba prendida
+            // (por ejemplo, desde los ajustes rápidos): si no, el primer toque no hacía nada.
+            togglePending = true
+            if (callbackRegistered) return
+            callbackRegistered = true
+            cameraManager.registerTorchCallback(object : CameraManager.TorchCallback() {
+                override fun onTorchModeChanged(id: String, on: Boolean) {
+                    if (id != cameraId) return
+                    enabled = on
+                    if (togglePending) {
+                        togglePending = false
+                        set(cameraManager, cameraId, !on)
+                    }
+                }
+
+                override fun onTorchModeUnavailable(id: String) {
+                    // Otra app está usando la cámara
+                    if (id == cameraId) {
+                        enabled = null
+                        togglePending = false
+                    }
+                }
+            }, Handler(Looper.getMainLooper()))
+        } catch (e: Exception) {
+            Log.e("Torch", "No se pudo cambiar la linterna", e)
+        }
+    }
+
+    private fun set(cameraManager: CameraManager, cameraId: String, on: Boolean) {
+        try {
+            cameraManager.setTorchMode(cameraId, on)
+            enabled = on
         } catch (e: Exception) {
             Log.e("Torch", "No se pudo cambiar la linterna", e)
         }
