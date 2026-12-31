@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
@@ -15,9 +16,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeDown
 import de.mm20.launcher2.applications.AppRepository
+import de.mm20.launcher2.preferences.AppDrawerStyle
+import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
+import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.settings.icons.IconsSettingsRoute
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -62,6 +67,90 @@ class Funciona : PruebaDePantalla() {
             regla.onNodeWithText("Fortnite").assertIsDisplayed()
             inicio.runOnUiThread { inicio.onBackPressedDispatcher.onBackPressed() }
             avanzar(1500)
+        }
+    }
+
+    /** Apoyar el dedo corta la animación: el buscador tiene que quedar del todo abierto o cerrado. */
+    @Test
+    fun cortarLaAnimacionDelBuscadorNoLoDejaAMedias() {
+        val inicio = abrirInicio()
+        fun barra() = regla.onAllNodes(hasSetTextAction()).onFirst()
+        fun arrastreCorto() = regla.onRoot().performTouchInput {
+            down(center)
+            repeat(6) { moveBy(Offset(0f, 14f), 40) }
+            up()
+        }
+        val fallas = mutableListOf<String>()
+        fun revisar(caso: String) {
+            avanzar(2000)
+            captura("cortar-$caso")
+            val abierto = regla.onAllNodes(hasText("Fortnite")).fetchSemanticsNodes()
+                .any { it.boundsInRoot.height > 0 && it.boundsInRoot.left < 1080 }
+            val nodo = barra().fetchSemanticsNode().config
+            val conFoco = nodo[SemanticsProperties.Focused]
+            val texto = nodo[SemanticsProperties.EditableText].text
+            if (!abierto && (conFoco || texto.isNotEmpty())) {
+                fallas += "$caso: en el inicio, con foco=$conFoco y texto='$texto'"
+            }
+            inicio.runOnUiThread { inicio.onBackPressedDispatcher.onBackPressed() }
+            avanzar(1500)
+        }
+        for (demora in listOf(16L, 48L, 96L)) {
+            barra().performTouchInput { click() }
+            avanzar(demora)
+            arrastreCorto()
+            revisar("abriendo-$demora")
+
+            abrirCajon()
+            barra().performTextInput("te")
+            avanzar(500)
+            regla.onRoot().performTouchInput { swipeDown(startY = height * .4f, endY = height * .7f) }
+            avanzar(demora)
+            arrastreCorto()
+            revisar("cerrando-$demora")
+        }
+        assertTrue(fallas.joinToString("\n"), fallas.isEmpty())
+    }
+
+    @Test
+    fun laListaSeCierraConAtrasYConInicio() {
+        traer<SearchUiSettings>().setAppDrawerStyle(AppDrawerStyle.Niagara)
+        val inicio = abrirInicio()
+        fun lista() = regla.onAllNodes(hasContentDescription(app.getString(R.string.niagara_close)))
+            .fetchSemanticsNodes().isNotEmpty()
+        repeat(3) { vuelta ->
+            abrirCajon()
+            assertTrue("vuelta $vuelta: la lista no abrió", lista())
+            inicio.runOnUiThread { inicio.onBackPressedDispatcher.onBackPressed() }
+            avanzar(1500)
+            assertTrue("vuelta $vuelta: la lista no cerró con atrás", !lista())
+            abrirCajon()
+            assertTrue("vuelta $vuelta: la lista no volvió a abrir", lista())
+            tocarInicio()
+            assertTrue("vuelta $vuelta: la lista no cerró con inicio", !lista())
+        }
+    }
+
+    /** Un deslizamiento corto y rápido hacia arriba alcanza para abrir los widgets. */
+    @Test
+    fun deslizarHaciaArribaAbreLosWidgets() {
+        abrirInicio()
+        repeat(4) { vuelta ->
+            regla.onRoot().performTouchInput {
+                swipe(Offset(centerX, 1700f), Offset(centerX, 700f), durationMillis = 220)
+            }
+            avanzar(1500)
+            assertTrue(
+                "vuelta $vuelta: no abrió",
+                regla.onAllNodes(hasText("Editar widgets")).fetchSemanticsNodes()
+                    .any { it.boundsInRoot.height > 0 && it.boundsInRoot.top < 2000 }
+            )
+            tocarInicio()
+            assertTrue(
+                "vuelta $vuelta: no cerró con inicio",
+                regla.onAllNodes(hasText("Editar widgets")).fetchSemanticsNodes()
+                    .none { it.boundsInRoot.left < 1080 && it.boundsInRoot.height > 0 && it.boundsInRoot.top < 2000 }
+            )
         }
     }
 

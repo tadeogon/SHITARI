@@ -83,7 +83,9 @@ def deslizar(x1, y1, x2, y2, ms=220):
 
 
 def abajo(ms=220): deslizar(540, 700, 540, 2000, ms)
-def arriba(ms=220): deslizar(540, 1900, 540, 500, ms)
+# Hacia arriba va largo a propósito: el emulador manda muy pocos puntos del dedo y la app no
+# llega a medir la velocidad (con puntos normales alcanza uno corto, ver Funciona.kt).
+def arriba(ms=300): deslizar(540, 2150, 540, 250, ms)
 def atras(): sh("input keyevent BACK"); time.sleep(.7)
 
 
@@ -131,7 +133,9 @@ def medir(nombre, accion, veces=10):
                 d = {c: int(x) for c, x in zip(cab, v) if x.strip().lstrip("-").isdigit()}
                 if d.get("Flags", 0) & 1:
                     continue
-                a, b = d.get("HandleInputStart"), d.get("SyncStart")
+                # Hasta que la app entrega el cuadro. Lo que sigue es espera de la placa de video,
+                # que en el emulador es simulada y muy lenta.
+                a, b = d.get("HandleInputStart"), d.get("SyncQueued")
                 if a and b and 0 < b - a < 5e9:
                     hilo.append((d.get("IntendedVsync"), (b - a) / 1e6))
     unicos = [x for _, x in {k: (k, v) for k, v in hilo}.values()]
@@ -227,7 +231,6 @@ def recorrido():
     gestos("bajar", abajo)
     gestos("bajar-corto", lambda: deslizar(540, 900, 540, 1700))
     gestos("subir", arriba)
-    gestos("subir-corto", lambda: deslizar(540, 1700, 540, 700))
     gestos("tocar-buscar", lambda: sh("input tap 540 250"))
     inicio()
     paso("cajon", abajo)

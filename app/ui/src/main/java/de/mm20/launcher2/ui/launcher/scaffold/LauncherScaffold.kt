@@ -126,6 +126,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.absoluteValue
@@ -685,7 +686,8 @@ internal class LauncherScaffoldState(
 
 
         val settleTarget = currentOffset3D.copy(x = targetOffset.x, y = targetOffset.y)
-        if (didPageChange) {
+        // If this drag cut off a transition, the pages never learned how it ended.
+        if (didPageChange || isTransitionUnfinished) {
             transitionToPage(
                 targetPage = if (isSettledOnSecondaryPage) ScaffoldPage.Secondary else ScaffoldPage.Home,
                 component = gesture.component,
@@ -893,12 +895,18 @@ internal class LauncherScaffoldState(
     private var lastTargetPage =
         if (initialGesture != null) ScaffoldPage.Secondary else ScaffoldPage.Home
 
+    /**
+     * True while a transition is running, and also after a new drag has cut it off.
+     */
+    private var isTransitionUnfinished = false
+
     private suspend fun transitionToPage(
         targetPage: ScaffoldPage,
         component: ScaffoldComponent,
         animate: suspend () -> Unit,
     ) = withContext(NonCancellable) {
         lastTargetPage = targetPage
+        isTransitionUnfinished = true
         when (targetPage) {
             ScaffoldPage.Secondary -> {
                 config.homeComponent.onPreDismiss(this@LauncherScaffoldState)
@@ -927,6 +935,7 @@ internal class LauncherScaffoldState(
                 secondaryPageSearchBarOffset = 0f
             }
         }
+        isTransitionUnfinished = false
     }
 
     private suspend fun openSearch() {
@@ -953,8 +962,11 @@ internal class LauncherScaffoldState(
             return
         }
         isOpeningSearch = true
-        navigateToPage(gesture)
-        isOpeningSearch = false
+        try {
+            navigateToPage(gesture)
+        } finally {
+            isOpeningSearch = false
+        }
     }
 
     suspend fun navigateToPage(gesture: Gesture) {
@@ -1180,6 +1192,14 @@ internal fun LauncherScaffold(
                 true -> if (state.isAtBottom) state.resetSearchBarOffset()
                 false -> if (state.isAtTop) state.resetSearchBarOffset()
                 else -> {}
+            }
+        }
+
+        // The keyboard must never be open for a search that isn't visible.
+        LaunchedEffect(state, state.isSearchBarFocused, state.currentGesture == null) {
+            if (state.isSearchBarFocused && state.currentGesture == null) {
+                delay(300)
+                scope.launch { state.onSearchBarTap() }
             }
         }
 
