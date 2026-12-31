@@ -28,7 +28,7 @@ import androidx.compose.material3.Text
 import de.mm20.launcher2.ui.component.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.rememberSliderState
+import de.mm20.launcher2.ui.component.rememberSyncedSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -313,7 +313,7 @@ fun ThemeColorPreference(
                                 style = MaterialTheme.typography.labelMedium,
                                 textAlign = TextAlign.Center
                             )
-                            val toneSliderState = rememberSliderState(
+                            val toneSliderState = rememberSyncedSliderState(
                                 value = tone,
                                 trackRange = 0f..100f,
                             )

@@ -133,9 +133,9 @@
     <string name="preference_cards_opacity">Opacidad</string>
     <string name="preference_category_searchbar">Barra de búsqueda</string>
     <plurals name="calendar_widget_running_events">
-        <item quantity="one">+%1$d evento en ejecución de días anteriores</item>
-        <item quantity="many">+%1$d eventos en ejecución de días anteriores</item>
-        <item quantity="other">+%1$d eventos en ejecución de días anteriores</item>
+        <item quantity="one">+%1$d evento en curso de días anteriores</item>
+        <item quantity="many">+%1$d eventos en curso de días anteriores</item>
+        <item quantity="other">+%1$d eventos en curso de días anteriores</item>
     </plurals>
     <string name="weather_condition_sleetshowers">Chubascos de aguanieve</string>
     <string name="weather_condition_heavysleet">Aguanieve pesada</string>
@@ -194,7 +194,7 @@
     <string name="preference_category_favorites_frequently_used">Frecuentemente usado</string>
     <string name="preference_favorites_edit_button_summary">Mostrar botón para reordenar los favoritos</string>
     <string name="preference_edit_button">Botón de edición</string>
-    <string name="preference_widgets_edit_button_summary">Mostar botón para añadir, eliminar y reordenar widgets</string>
+    <string name="preference_widgets_edit_button_summary">Mostrar botón para añadir, eliminar y reordenar widgets</string>
     <string name="battery_part_charging">Cargando</string>
     <string name="preference_icon_pack">Paquete de iconos</string>
     <string name="preference_category_badges">Insignias</string>
@@ -310,7 +310,7 @@
     <string name="apps_profile_work">Trabajo</string>
     <string name="favorites_empty">Los elementos fijados y frecuentemente usados aparecerán aquí</string>
     <string name="favorites_empty_tag">No hay elementos con esta etiqueta</string>
-    <string name="frequently_used_show_in_favorites">Mostar en favoritos</string>
+    <string name="frequently_used_show_in_favorites">Mostrar en favoritos</string>
     <string name="frequently_used_rows">Número de filas</string>
     <string name="preference_screen_search_actions">Acciones rápidas</string>
     <string name="preference_search_search_actions_summary">Configurar acciones rápidas y atajos de búsqueda</string>
@@ -902,7 +902,7 @@
     <string name="tag_icon_emoji">Emoji</string>
     <string name="select_tag">Seleccionar etiqueta</string>
     <string name="preference_feed_integration">Feed</string>
-    <string name="no_feed_providers">No hay ningún provedor de feed instalado</string>
+    <string name="no_feed_providers">No hay ningún proveedor de feed instalado</string>
     <string name="gesture_action_feed">Feed</string>
     <string name="action_quit">Salir</string>
     <string name="uv_index">UV %1$d</string>
@@ -948,4 +948,9 @@
     <string name="search_action_private_space_lock">Bloquear espacio privado</string>
     <string name="search_action_private_space_unlock">Desbloquear espacio privado</string>
     <string name="preference_currencies">Divisa</string>
+    <string name="action_fix">Solucionar</string>
+    <string name="file_meta_date">Fecha: %1$s</string>
+    <string name="missing_permission_local_network">%1$s no tiene permiso para buscar dispositivos en la red local.</string>
+    <string name="favorites_skip_rows">Saltear filas</string>
+    <string name="preference_measurement_system_metric_scientific">Métrico (científico)</string>
 </resources>

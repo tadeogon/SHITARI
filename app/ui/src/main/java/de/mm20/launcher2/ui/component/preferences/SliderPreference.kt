@@ -7,7 +7,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
+import de.mm20.launcher2.ui.component.rememberSyncedSliderState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +34,7 @@ fun SliderPreference(
     enabled: Boolean = true,
     label: (@Composable (Float) -> Unit)? = null
 ) {
-    val sliderState = rememberSliderState(
+    val sliderState = rememberSyncedSliderState(
         value = value,
         trackRange = min..max,
         steps = step?.let { ((max - min) / it).toInt() - 1 } ?: 0,

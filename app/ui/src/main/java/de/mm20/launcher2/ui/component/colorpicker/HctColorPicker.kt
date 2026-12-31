@@ -21,7 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
+import de.mm20.launcher2.ui.component.rememberSyncedSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -195,7 +195,7 @@ fun HctColorPicker(
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center
             )
-            val chromaSliderState = rememberSliderState(
+            val chromaSliderState = rememberSyncedSliderState(
                 value = state.chroma,
                 trackRange = 0f..150f,
             )
@@ -266,7 +266,7 @@ fun HctColorPicker(
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center
             )
-            val toneSliderState = rememberSliderState(
+            val toneSliderState = rememberSyncedSliderState(
                 value = state.tone,
                 trackRange = 0f..100f
             )

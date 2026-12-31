@@ -308,8 +308,16 @@ internal object LetterRecognizer {
             minX = min(minX, p.x); minY = min(minY, p.y)
             maxX = max(maxX, p.x); maxY = max(maxY, p.y)
         }
-        val size = max(maxX - minX, maxY - minY).coerceAtLeast(0.0001f)
-        return points.map { Pt((it.x - minX) / size, (it.y - minY) / size, it.stroke) }
+        var width = (maxX - minX).coerceAtLeast(0.0001f)
+        var height = (maxY - minY).coerceAtLeast(0.0001f)
+        // Ancho y alto por separado: a mano salen letras más altas que anchas, y con una
+        // sola escala una M angosta terminaba pareciéndose más a una R. Los trazos muy
+        // finos (la I) sí conservan su forma, si no el temblor del pulso los ensancharía.
+        if (min(width, height) < max(width, height) * 0.3f) {
+            width = max(width, height)
+            height = width
+        }
+        return points.map { Pt((it.x - minX) / width, (it.y - minY) / height, it.stroke) }
     }
 
     private fun translateToOrigin(points: List<Pt>): List<Pt> {
