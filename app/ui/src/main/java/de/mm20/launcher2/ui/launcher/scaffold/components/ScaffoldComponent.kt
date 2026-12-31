@@ -16,6 +16,12 @@ internal abstract class ScaffoldComponent {
     /**
      * If true, a semi-transparent background is drawn behind the page.
      */
+    /**
+     * Hay contenido detrás de una barra de búsqueda puesta abajo, aunque [isAtBottom] diga que no
+     * para dejar pasar el gesto de deslizar hacia arriba.
+     */
+    open val isContentBehindBottomBar: Boolean = false
+
     open val drawBackground: Boolean = true
 
     /**

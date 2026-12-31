@@ -429,6 +429,7 @@ internal class LauncherScaffoldState(
             }
         } else {
             when (config.homeComponent.isAtBottom.value) {
+                true if config.homeComponent.isContentBehindBottomBar -> SearchBarLevel.Raised
                 true if config.homeComponent.drawBackground -> SearchBarLevel.Active
                 true -> SearchBarLevel.Resting
                 false -> SearchBarLevel.Raised
