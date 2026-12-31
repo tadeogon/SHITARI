@@ -42,7 +42,7 @@ data class LauncherSettingsData internal constructor(
     @SerialName("clockWidgetStyle")
     val _clockWidgetStyle: ClockWidgetStyle = ClockWidgetStyle.Digital1(),
     @SerialName("clockWidgetStyle2")
-    internal val clockWidgetStyle: ClockWidgetStyleEnum = ClockWidgetStyleEnum.Digital1,
+    internal val clockWidgetStyle: ClockWidgetStyleEnum = ClockWidgetStyleEnum.Studio,
     val clockWidgetDigital1: ClockWidgetStyle.Digital1 = ClockWidgetStyle.Digital1(),
     val clockWidgetAnalog: ClockWidgetStyle.Analog = ClockWidgetStyle.Analog(),
     val clockWidgetCustom: ClockWidgetStyle.Custom = ClockWidgetStyle.Custom(),
@@ -60,10 +60,14 @@ data class LauncherSettingsData internal constructor(
     val clockWidgetDatePart: Boolean = true,
     val clockWidgetFillHeight: Boolean = false,
     val clockWidgetAlignment: ClockWidgetAlignment = ClockWidgetAlignment.Bottom,
-    val clockWidgetStudio: ClockWidgetStyle.Studio = ClockWidgetStyle.Studio(),
+    val clockWidgetStudio: ClockWidgetStyle.Studio = ClockWidgetStyle.Studio(
+        weight = 500,
+        stacked = false,
+        fit = true,
+    ),
     val clockWidgetCustomColor: Int? = null,
-    val clockWidgetHorizontalAlignment: ClockWidgetHorizontalAlignment = ClockWidgetHorizontalAlignment.Center,
-    val clockWidgetDateFormat: ClockDateFormat = ClockDateFormat.Default,
+    val clockWidgetHorizontalAlignment: ClockWidgetHorizontalAlignment = ClockWidgetHorizontalAlignment.Start,
+    val clockWidgetDateFormat: ClockDateFormat = ClockDateFormat.DayMonth,
     val clockWidgetDateUppercase: Boolean = false,
     val clockWidgetProgress: ClockProgress = ClockProgress.Off,
     val clockWidgetHeadphonesPart: Boolean = true,
@@ -328,6 +332,10 @@ sealed interface ClockWidgetStyle {
         val italic: Boolean = false,
         val outlined: Boolean = false,
         val softMinutes: Boolean = false,
+        /** A medida: la hora se estira hasta ocupar todo el ancho. */
+        val fit: Boolean = false,
+        /** Con [fit]: la fecha también va a medida, debajo de la hora, como un afiche. */
+        val poster: Boolean = false,
     ) : ClockWidgetStyle
 
     @Serializable

@@ -76,7 +76,10 @@ import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.DigitalClock2
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.OrbitClock
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.SegmentClock
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.StudioClock
+import de.mm20.launcher2.ui.launcher.widgets.clock.parts.DatePartProvider
+import de.mm20.launcher2.ui.launcher.widgets.clock.parts.LocalClockAlignment
 import de.mm20.launcher2.ui.launcher.widgets.clock.parts.PartProvider
+import de.mm20.launcher2.ui.launcher.widgets.clock.parts.horizontal
 import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
 import de.mm20.launcher2.ui.locals.LocalTimeFormat
 import de.mm20.launcher2.ui.settings.clockwidget.ClockWidgetSettingsScreenVM
@@ -181,15 +184,12 @@ fun ClockWidget(
                     }
                 ) {
                     CompositionLocalProvider(
-                        LocalContentColor provides contentColor
+                        LocalContentColor provides contentColor,
+                        LocalClockAlignment provides horizontalAlignment,
                     ) {
                         if (compact == false) {
                             Column(
-                                horizontalAlignment = when (horizontalAlignment) {
-                                    ClockWidgetHorizontalAlignment.Start -> Alignment.Start
-                                    ClockWidgetHorizontalAlignment.End -> Alignment.End
-                                    else -> Alignment.CenterHorizontally
-                                },
+                                horizontalAlignment = horizontalAlignment.horizontal,
                             ) {
                                 Box(
                                     modifier = Modifier.clickable(
@@ -208,9 +208,12 @@ fun ClockWidget(
                                     modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                                 )
 
-                                if (partProvider != null) {
+                                // El reloj afiche ya trae la fecha
+                                val hasPosterDate = (clockStyle as? ClockWidgetStyle.Studio)
+                                    ?.let { it.fit && it.poster } == true
+                                if (partProvider != null && !(hasPosterDate && partProvider is DatePartProvider)) {
                                     DynamicZone(
-                                        modifier = Modifier.padding(bottom = 8.dp),
+                                        modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
                                         compact = false,
                                         provider = partProvider,
                                     )

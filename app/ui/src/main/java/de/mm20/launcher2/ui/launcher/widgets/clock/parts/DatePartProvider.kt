@@ -57,52 +57,46 @@ class DatePartProvider : PartProvider {
         val locale = Locale.getDefault()
         fun String.applyCase(): String = if (upperCaseDate) this.uppercase(locale) else this
 
+        val openCalendar = {
+            val startMillis = System.currentTimeMillis()
+            val builder = CalendarContract.CONTENT_URI.buildUpon()
+            builder.appendPath("time")
+            ContentUris.appendId(builder, startMillis)
+            val intent = Intent(Intent.ACTION_VIEW)
+                .setData(builder.build())
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+            context.tryStartActivity(intent)
+            Unit
+        }
+
+        if (verticalLayout) {
+            Column(horizontalAlignment = LocalClockAlignment.current.horizontal) {
+                ClockLine(
+                    text = DateFormat.getInstanceForSkeleton(
+                        primaryCal,
+                        skeleton,
+                        ULocale.getDefault(),
+                    ).format(date).asDateLine(locale).applyCase(),
+                    detail = secondaryCal?.let {
+                        DateFormat.getInstanceForSkeleton(
+                            it,
+                            "MMMM dd, yyyy",
+                            ULocale.getDefault(),
+                        ).format(date)
+                    },
+                    onClick = openCalendar,
+                )
+            }
+            return
+        }
+
         TextButton(
             colors = ButtonDefaults.textButtonColors(
                 contentColor = LocalContentColor.current
             ),
-            onClick = {
-                val startMillis = System.currentTimeMillis()
-                val builder = CalendarContract.CONTENT_URI.buildUpon()
-                builder.appendPath("time")
-                ContentUris.appendId(builder, startMillis)
-                val intent = Intent(Intent.ACTION_VIEW)
-                    .setData(builder.build())
-                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-                context.tryStartActivity(intent)
-            }) {
-            if (verticalLayout) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = DateFormat.getInstanceForSkeleton(
-                            primaryCal,
-                            skeleton,
-                            ULocale.getDefault(),
-                        ).format(date).applyCase(),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            letterSpacing = if (upperCaseDate) 0.12.em else MaterialTheme.typography.titleMedium.letterSpacing,
-                        )
-                    )
-
-                    if (secondaryCal != null) {
-                        Text(
-                            text = DateFormat.getInstanceForSkeleton(
-                                secondaryCal,
-                                "MMMM dd, yyyy",
-                                ULocale.getDefault(),
-                            ).format(date),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = LocalContentColor.current.copy(
-                                LocalContentColor.current.alpha * 0.7f
-                            )
-                        )
-                    }
-                }
-            } else {
+            onClick = openCalendar,
+        ) {
                 if (secondaryCal == null) {
                     val line1 = DateFormat.getInstanceForSkeleton(
                         primaryCal,
@@ -153,8 +147,13 @@ class DatePartProvider : PartProvider {
                         )
                     }
                 }
-            }
         }
     }
 
+}
+
+/** "jueves, 31 de diciembre" queda "Jueves 31 de diciembre": va suelto, como título. */
+private fun String.asDateLine(locale: Locale): String {
+    val text = if (locale.language == "es") replaceFirst(", ", " ") else this
+    return text.replaceFirstChar { it.titlecase(locale) }
 }

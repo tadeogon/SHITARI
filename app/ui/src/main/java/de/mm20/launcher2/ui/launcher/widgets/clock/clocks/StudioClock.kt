@@ -70,6 +70,37 @@ fun StudioClock(
     val seconds = SimpleDateFormat("ss", locale).format(time)
     val amPm = SimpleDateFormat("a", locale).format(time).lowercase(locale)
 
+    if (style.fit && !compact) {
+        val soft = if (style.softMinutes) hours.length else Int.MAX_VALUE
+        val suffix = listOfNotNull(
+            seconds.takeIf { showSeconds },
+            amPm.takeIf { style.showAmPm && !twentyFourHours },
+        ).joinToString(" ").ifEmpty { null }
+        val size = style.size.coerceIn(0.5f, 1.6f)
+        val timeLines = if (style.stacked) {
+            listOf(
+                FitLine(hours, em = StackedEm * size),
+                FitLine(minutes, em = StackedEm * size, softFrom = if (style.softMinutes) 0 else Int.MAX_VALUE, suffix = suffix),
+            )
+        } else {
+            val separator = when (style.separator) {
+                ClockSeparator.Colon -> ":"
+                ClockSeparator.Dot -> "."
+                ClockSeparator.Space -> " "
+                ClockSeparator.None -> ""
+            }
+            listOf(FitLine("$hours$separator$minutes", em = SingleLineEm * size, softFrom = soft, suffix = suffix))
+        }
+        val dateLines = if (style.poster) posterDate(time, locale).map { FitLine(it, em = null) } else emptyList()
+        FitText(
+            lines = timeLines + dateLines,
+            style = FitStyle(style.font, style.weight, style.italic, style.outlined),
+            color = color,
+            description = (listOf("$hours:$minutes") + dateLines.map { it.text }).joinToString(" "),
+        )
+        return
+    }
+
     val separator = when {
         stacked -> "\n"
         style.separator == ClockSeparator.Colon -> ":"
@@ -157,5 +188,22 @@ fun rememberClockFontFamily(font: ClockFont): FontFamily? {
             ClockFont.Mono -> FontFamily.Monospace
             ClockFont.Handwriting -> FontFamily.Cursive
         }
+    }
+}
+
+/** Tamaño de la hora a medida, en proporción al ancho: en un renglón y en dos. */
+private const val SingleLineEm = 0.393f
+private const val StackedEm = 0.62f
+
+/** La fecha en dos renglones: "Jueves 31" y "de diciembre". */
+private fun posterDate(time: Long, locale: Locale): List<String> {
+    fun f(pattern: String) = SimpleDateFormat(pattern, locale).format(time)
+    val lines = if (locale.language in setOf("es", "pt", "gl", "ca")) {
+        listOf(f("EEEE d"), "de " + f("MMMM"))
+    } else {
+        listOf(f("EEEE"), f("MMMM d"))
+    }
+    return lines.mapIndexed { i, s ->
+        if (i == 0) s.replaceFirstChar { it.titlecase(locale) } else s
     }
 }
