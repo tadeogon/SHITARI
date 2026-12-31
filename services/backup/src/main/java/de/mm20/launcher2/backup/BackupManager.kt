@@ -62,19 +62,33 @@ class BackupManager(
         }
     }
 
+    /**
+     * Restore a backup. If the file can't be read completely, nothing is changed.
+     * @return whether the backup has been restored
+     */
     suspend fun restore(
         uri: Uri,
-    ) {
-        val job = scope.launch {
+    ): Boolean {
+        val job = scope.async {
             withContext(Dispatchers.IO) {
-                val inputStream = context.contentResolver.openInputStream(uri) ?: return@withContext
                 val restoreDir = File(context.cacheDir, "restore")
                 if (restoreDir.exists()) {
                     restoreDir.deleteRecursively()
                 }
                 restoreDir.mkdirs()
-                extractArchive(inputStream, restoreDir)
-                inputStream.close()
+                // Every component deletes its current data before it restores the backup, so make
+                // sure that the whole file is fine first
+                try {
+                    val inputStream = context.contentResolver.openInputStream(uri)
+                        ?: return@withContext false
+                    inputStream.use { extractArchive(it, restoreDir) }
+                } catch (e: IOException) {
+                    Log.e("BackupManager", "Failed to read backup", e)
+                    return@withContext false
+                } catch (e: SecurityException) {
+                    Log.e("BackupManager", "Failed to read backup", e)
+                    return@withContext false
+                }
 
                 for (component in components) {
                     // Don't let a single broken component abort the restore (or crash the app)
@@ -85,9 +99,10 @@ class BackupManager(
                         Log.e("BackupManager", "Failed to restore ${component::class.java.name}", e)
                     }
                 }
+                true
             }
         }
-        job.join()
+        return job.await()
     }
 
     suspend fun readBackupMeta(uri: Uri): BackupMetadata? {
@@ -135,7 +150,8 @@ class BackupManager(
         val zipStream = ZipInputStream(inputStream)
         var entry = zipStream.nextEntry
         while(entry != null) {
-            val file = File(outDir, entry.name)
+            // Backups have no folders. Ignore them, so that a file can't end up outside of outDir
+            val file = File(outDir, File(entry.name).name)
             file.outputStream().use {
                 zipStream.copyTo(it)
             }

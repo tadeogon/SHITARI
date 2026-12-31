@@ -10,12 +10,14 @@ import android.os.Looper
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import de.mm20.launcher2.calendar.providers.AndroidCalendarProvider
 import de.mm20.launcher2.contacts.providers.ContactProvider
 import de.mm20.launcher2.searchable.PinnedLevel
 import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.database.entities.SavedSearchableEntity
+import de.mm20.launcher2.backup.BackupManager
 import de.mm20.launcher2.badges.providers.AppShortcutBadgeProvider
 import de.mm20.launcher2.music.MusicService
 import de.mm20.launcher2.music.PlaybackState
@@ -36,6 +38,10 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -176,6 +182,34 @@ class Servicios : PruebaDePantalla() {
         assertEquals(listOf("Ñañdú Pérez"), buscar("nandu"))
         assertEquals(listOf("José Benítez"), buscar("4123"))
         assertEquals(emptyList<String>(), buscar("jase"))
+    }
+
+    /** Un respaldo cortado a la mitad no tiene que cerrar la app ni borrar lo que ya hay. */
+    @Test
+    fun unRespaldoRotoNoBorraNada() = runBlocking {
+        val tabla = traer<AppDatabase>().searchableDao()
+        tabla.insert(
+            SavedSearchableEntity(
+                key = "app://x", type = "app", serializedSearchable = "{}",
+                launchCount = 1, pinPosition = 2, visibility = 0, weight = 0.5,
+            )
+        )
+        val archivo = File(app.cacheDir, "roto.zip")
+        val fuera = File(app.cacheDir, "escapado")
+        ZipOutputStream(archivo.outputStream()).use {
+            it.putNextEntry(ZipEntry("../escapado")); it.write(1); it.closeEntry()
+            it.putNextEntry(ZipEntry("favorites.0000")); it.write(Random(1).nextBytes(50_000)); it.closeEntry()
+        }
+        archivo.writeBytes(archivo.readBytes().copyOf(20_000))
+        val errores = mutableListOf<Throwable>()
+        val anterior = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> errores += e }
+        val pudo = traer<BackupManager>().restore(archivo.toUri())
+        Thread.setDefaultUncaughtExceptionHandler(anterior)
+        assertEquals("cerró la app", emptyList<Throwable>(), errores)
+        assertFalse("escribió fuera de su carpeta", fuera.exists())
+        assertNotNull("borró los favoritos", tabla.getByKey("app://x").first())
+        assertEquals(false, pudo)
     }
 
     /** Mientras una app se actualiza, Android dice que no existe: no hay que olvidar que era favorita. */
