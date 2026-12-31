@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Prueba SHITARI en un emulador de Android: gestos, cierres inesperados y fluidez.
 
-Lo corre .github/workflows/probar-emulador.yml. Uso: probar.py etiqueta=ruta.apk [etiqueta=ruta.apk ...]
+Lo corre .github/workflows/probar-emulador.yml. Uso: probar.py fluidez|recorrido|mono
+Los APK se buscan en /tmp/apk: antes.apk (con lo que se compara), debug.apk y personal.apk.
 Todo sale por el registro: los números en texto y las capturas como JPEG en base64
 (herramientas/emulador/bajar.py las separa).
 """
@@ -130,6 +131,8 @@ def preferencias(**cambios):
 
 
 def instalar(apk):
+    # Cada APK viene firmado por otra máquina: no se puede instalar uno encima del otro
+    subprocess.run(["adb", "uninstall", PAQ], capture_output=True)
     r = subprocess.run(["adb", "install", "-r", "-g", apk], capture_output=True, text=True, timeout=300)
     print(r.stdout.strip(), r.stderr.strip(), flush=True)
     sh(f"cmd package compile -m speed-profile -f {PAQ}", 180)
@@ -235,14 +238,17 @@ for c in ("wm size 1080x2340", "wm density 450", "settings put global window_ani
           "logcat -G 8M"):
     sh(c)
 time.sleep(4)
-args = [a.split("=", 1) for a in sys.argv[1:]]
-for ETIQUETA, apk in args:
+que = sys.argv[1]
+for ETIQUETA in ("antes", "debug", "personal") if que == "fluidez" else ("personal",):
     print(f"\n======== {ETIQUETA} ========", flush=True)
-    instalar(apk)
+    instalar(f"/tmp/apk/{ETIQUETA}.apk")
     inicio(); time.sleep(4)
-    fluidez()
-recorrido()
-mono()
+    if que == "fluidez":
+        fluidez()
+    elif que == "recorrido":
+        recorrido()
+    else:
+        mono()
 print(sh(f"dumpsys meminfo {PAQ}")[:2600])
 print(f"\n@@RESUMEN {len(fallas)} fallas")
 for d, p in fallas:

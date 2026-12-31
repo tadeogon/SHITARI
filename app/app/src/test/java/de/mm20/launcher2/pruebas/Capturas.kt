@@ -104,17 +104,21 @@ class Capturas : PruebaDePantalla() {
         abrirAjustes()
         capturaClaroYOscuro("ajustes")
     }
+}
 
-    /** Todas las pantallas de Ajustes, una por una. */
+/**
+ * Todas las pantallas de Ajustes, una por una. Son casi cien capturas: van repartidas en cuatro
+ * clases para que Gradle las saque de a dos a la vez.
+ */
+@OptIn(ExperimentalTestApi::class)
+abstract class AjustesTodos(private val oscuro: Boolean, private val parte: Int) : PruebaDePantalla() {
     @Test
     fun ajustesTodos() {
         abrirAjustes()
-        for (oscuro in listOf(false, true)) {
-            modo(oscuro)
-            for ((nombre, ruta) in rutasDeAjustes) {
-                irA(ruta)
-                captura("ajustes-$nombre-${if (oscuro) "oscuro" else "claro"}")
-            }
+        modo(oscuro)
+        rutasDeAjustes.toList().filterIndexed { i, _ -> i % 2 == parte }.forEach { (nombre, ruta) ->
+            irA(ruta)
+            captura("ajustes-$nombre-${if (oscuro) "oscuro" else "claro"}")
         }
     }
 
@@ -145,3 +149,8 @@ class Capturas : PruebaDePantalla() {
         }
     }
 }
+
+class AjustesTodosClaro1 : AjustesTodos(false, 0)
+class AjustesTodosClaro2 : AjustesTodos(false, 1)
+class AjustesTodosOscuro1 : AjustesTodos(true, 0)
+class AjustesTodosOscuro2 : AjustesTodos(true, 1)
