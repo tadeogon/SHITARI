@@ -283,7 +283,9 @@ internal class PermissionsManagerImpl(
         grantResults: IntArray
     ) {
         val permissionGroup = PermissionGroup.entries.getOrNull(requestCode) ?: return
-        val granted = grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+        // Ask the system instead of reading grantResults: the array is empty when the dialog is
+        // dismissed, and an approximate location is enough even if the precise one is denied.
+        val granted = checkPermissionOnce(permissionGroup)
         when (permissionGroup) {
             PermissionGroup.Calendar -> calendarPermissionState.value = granted
             PermissionGroup.Tasks -> tasksPermissionState.value = granted
