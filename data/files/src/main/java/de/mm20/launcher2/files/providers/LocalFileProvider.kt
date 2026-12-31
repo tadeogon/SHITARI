@@ -7,6 +7,7 @@ import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.search.File
+import de.mm20.launcher2.search.LooseLike
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -21,16 +22,18 @@ internal class LocalFileProvider(
         if (query.length < 2 || query.isBlank()) return@withContext emptyList()
         val results = mutableListOf<LocalFile>()
         val uri = MediaStore.Files.getContentUri("external").buildUpon()
-            .appendQueryParameter("limit", "10").build()
+            .appendQueryParameter("limit", "200").build()
         val projection = arrayOf(
             MediaStore.Files.FileColumns.DISPLAY_NAME,
             MediaStore.Files.FileColumns._ID,
             MediaStore.Files.FileColumns.SIZE,
             MediaStore.Files.FileColumns.DATA,
-            MediaStore.Files.FileColumns.MIME_TYPE
+            MediaStore.Files.FileColumns.MIME_TYPE,
+            MediaStore.Files.FileColumns.TITLE,
         )
         val selection = "${MediaStore.Files.FileColumns.TITLE} LIKE ?"
-        val selArgs = if (query.length > 3) arrayOf("%$query%") else arrayOf("$query%")
+        val pattern = LooseLike.pattern(query)
+        val selArgs = if (query.length > 3) arrayOf("%$pattern%") else arrayOf("$pattern%")
         val sort = "${MediaStore.Files.FileColumns.DISPLAY_NAME} COLLATE NOCASE ASC"
 
 
@@ -45,6 +48,7 @@ internal class LocalFileProvider(
                 break
             }
             val path = cursor.getStringOrNull(3) ?: continue
+            if (!LooseLike.matches(cursor.getStringOrNull(5), query)) continue
             if (!java.io.File(path).exists()) continue
             val directory = java.io.File(path).isDirectory
             val mimeType = (cursor.getStringOrNull(4).takeIf { it != "application/octet-stream" }

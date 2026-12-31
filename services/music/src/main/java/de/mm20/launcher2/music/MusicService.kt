@@ -180,6 +180,16 @@ internal class MusicServiceImpl(
             }
             when (state.state) {
                 android.media.session.PlaybackState.STATE_PLAYING -> send(PlaybackState.Playing)
+                // Loading or jumping to another track: the music goes on, don't flash the
+                // widget's "stopped" state in between
+                android.media.session.PlaybackState.STATE_BUFFERING,
+                android.media.session.PlaybackState.STATE_CONNECTING,
+                android.media.session.PlaybackState.STATE_FAST_FORWARDING,
+                android.media.session.PlaybackState.STATE_REWINDING,
+                android.media.session.PlaybackState.STATE_SKIPPING_TO_NEXT,
+                android.media.session.PlaybackState.STATE_SKIPPING_TO_PREVIOUS,
+                android.media.session.PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM -> send(PlaybackState.Playing)
+
                 android.media.session.PlaybackState.STATE_PAUSED -> send(PlaybackState.Paused)
                 android.media.session.PlaybackState.STATE_STOPPED -> send(PlaybackState.Stopped)
                 else -> send(PlaybackState.Stopped)
@@ -194,30 +204,48 @@ internal class MusicServiceImpl(
             }
             return field
         }
-        set(value) {
-            preferences.edit {
-                putLong(PREFS_KEY_POSITION, value ?: -1)
-            }
-            field = value
+
+    private fun saveLastPosition() {
+        preferences.edit {
+            putLong(PREFS_KEY_POSITION, lastPosition ?: -1)
         }
+    }
 
     override val position: SharedFlow<Long?> = channelFlow {
         currentState.collectLatest { state ->
-            if (state == null || state.state != android.media.session.PlaybackState.STATE_PLAYING) {
+            if (state == null ||
+                state.state == android.media.session.PlaybackState.STATE_NONE ||
+                state.state == android.media.session.PlaybackState.STATE_STOPPED
+            ) {
+                send(lastPosition)
+                return@collectLatest
+            }
+            if (state.state != android.media.session.PlaybackState.STATE_PLAYING) {
+                // The user can seek while the player is paused
+                if (state.position >= 0) {
+                    lastPosition = state.position
+                    saveLastPosition()
+                }
                 send(lastPosition)
                 return@collectLatest
             }
             if (state.position < 0 || state.lastPositionUpdateTime == 0L) {
                 send(null)
                 lastPosition = null
+                saveLastPosition()
                 return@collectLatest
             }
-            while (isActive) {
-                val offset = SystemClock.elapsedRealtime() - state.lastPositionUpdateTime
-                val position = state.position + offset
-                lastPosition = position
-                send(position)
-                delay(1000)
+            try {
+                while (isActive) {
+                    val offset = SystemClock.elapsedRealtime() - state.lastPositionUpdateTime
+                    val position = state.position + (offset * state.playbackSpeed).toLong()
+                    lastPosition = position
+                    send(position)
+                    delay(1000)
+                }
+            } finally {
+                // Only once, when it stops: saving it every second meant one disk write per second
+                saveLastPosition()
             }
         }
     }.shareIn(scope, SharingStarted.WhileSubscribed(), 1)
@@ -356,7 +384,9 @@ internal class MusicServiceImpl(
                     }
                 } else {
                     val file = java.io.File(context.filesDir, "album_art")
-                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, file.outputStream())
+                    file.outputStream().use {
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                    }
                     preferences.edit {
                         putString(PREFS_KEY_ALBUM_ART, "notnull")
                     }
