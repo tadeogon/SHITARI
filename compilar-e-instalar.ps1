@@ -1,4 +1,4 @@
-# Compila la version personal de Kvaesitso (debug) y la instala en el Samsung S25 Ultra.
+# Compila SHITARI (version optimizada) y la instala en el Samsung S25 Ultra.
 # Uso (desde esta carpeta):
 #   powershell -ExecutionPolicy Bypass -File .\compilar-e-instalar.ps1
 # Opcional: -SoloInstalar  (no compila, instala el ultimo APK generado)
@@ -16,14 +16,14 @@ if (-not $jdk) { throw 'No encuentro Java 17 en C:\Program Files\Eclipse Adoptiu
 $env:JAVA_HOME = $jdk.FullName
 
 $paquete = 'de.mm20.launcher2.tadeo'
-$apk = 'app\app\build\outputs\apk\default\debug\app-default-debug.apk'
+$apk = 'app\app\build\outputs\apk\default\personal\app-default-personal.apk'
 
 if (-not $SoloInstalar) {
     # Numero de version por fecha y hora (UTC), igual que en GitHub, para que el celu
     # siempre tome el APK mas nuevo como actualizacion (venga de la PC o de GitHub).
     $env:VERSION_CODE_OVERRIDE = (Get-Date).ToUniversalTime().ToString('yyyyMMddHH')
     Write-Host '==> Compilando (puede tardar unos minutos)...' -ForegroundColor Cyan
-    & .\gradlew.bat :app:app:assembleDefaultDebug --console=plain
+    & .\gradlew.bat :app:app:assembleDefaultPersonal --console=plain
     if ($LASTEXITCODE -ne 0) { throw 'La compilacion fallo. Revisa los mensajes de arriba.' }
 }
 

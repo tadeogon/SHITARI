@@ -427,7 +427,7 @@
     <string name="weather_condition_rainshowers">Chubascos</string>
     <string name="missing_permission_file_search_settings_android10">Se requiere acceso a todos los archivos para buscar archivos locales</string>
     <string name="missing_permission_music_widget">Se requiere el acceso a las notificaciones para controlar la reproducción multimedia</string>
-    <string name="missing_permission_files_search">Otorgue permiso de almacenamiento para buscar archivos en este dispositivo</string>
+    <string name="missing_permission_files_search">Dale permiso de almacenamiento para buscar archivos en este dispositivo</string>
     <string name="websearch_dialog_advanced">Avanzado</string>
     <string name="weather_condition_snowandthunder">Nieve y truenos</string>
     <string name="weather_condition_rainshowersandthunder">Chubascos y truenos</string>
