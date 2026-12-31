@@ -472,8 +472,11 @@ abstract class SharedLauncherActivity(
                             }
                             val niagaraStyle = appDrawerStyle == AppDrawerStyle.Niagara
                             val niagaraVisibility = remember { MutableTransitionState(showNiagara) }
+                            // Read here, not inside the effect: reads inside an effect aren't
+                            // observed, and the overlay would stay open.
+                            val niagaraTarget = showNiagara
                             androidx.compose.runtime.SideEffect {
-                                niagaraVisibility.targetState = showNiagara
+                                niagaraVisibility.targetState = niagaraTarget
                             }
 
                             LauncherScaffold(

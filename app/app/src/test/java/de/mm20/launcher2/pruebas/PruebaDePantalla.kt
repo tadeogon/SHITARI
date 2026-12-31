@@ -20,9 +20,11 @@ import android.view.inspector.WindowInspector
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.lifecycle.Lifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.Configuration as ConfiguracionDeTareas
 import androidx.work.WorkManager
 import de.mm20.launcher2.LauncherApplication
@@ -159,6 +161,19 @@ abstract class PruebaDePantalla {
         s.onActivity { actividad = it }
         avanzar(1500)
         return actividad as LauncherActivity
+    }
+
+    /** Como el gesto de inicio con SHITARI ya a la vista: pausa, aviso nuevo y vuelta. */
+    protected fun tocarInicio() {
+        escenario!!.moveToState(Lifecycle.State.STARTED)
+        escenario!!.onActivity {
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(
+                it, Intent(app, LauncherActivity::class.java)
+                    .setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            )
+        }
+        escenario!!.moveToState(Lifecycle.State.RESUMED)
+        avanzar(1500)
     }
 
     protected fun abrirAjustes(ruta: NavKey? = null): SettingsActivity {
