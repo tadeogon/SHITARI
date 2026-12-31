@@ -296,3 +296,5 @@ fabric.properties
 .idea/studiobot.xml
 
 .kotlin
+# Capturas de pantalla de las pruebas
+/capturas/

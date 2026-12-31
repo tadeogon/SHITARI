@@ -102,6 +102,25 @@ android {
     lint {
         abortOnError = false
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.maxHeapSize = "3g"
+                it.systemProperty(
+                    "robolectric.dependency.repo.url",
+                    "https://maven-central.storage-download.googleapis.com/maven2"
+                )
+                // Carpeta donde quedan las capturas (ver herramientas/capturas.sh)
+                it.systemProperty(
+                    "shitari.capturas",
+                    rootProject.file("capturas").absolutePath
+                )
+                it.outputs.upToDateWhen { false }
+            }
+        }
+    }
     namespace = "de.mm20.launcher2"
     buildFeatures {
         buildConfig = true
@@ -165,6 +184,14 @@ dependencies {
     implementation(project(":services:plugins"))
     implementation(project(":core:devicepose"))
     implementation(project(":services:feed"))
+
+    testImplementation(libs.junit)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.compose.uitest.junit4)
+    testImplementation(libs.androidx.navigation3.runtime)
+    testImplementation(libs.androidx.work)
 
     // Uncomment this if you want annoying notifications in your debug builds
     //debugImplementation(libs.leakcanary)
