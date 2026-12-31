@@ -26,6 +26,7 @@ import de.mm20.launcher2.crashreporter.CrashReportType
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.theme.card
 
 @Serializable
 data class CrashReportRoute(val fileName: String): NavKey
@@ -57,7 +58,7 @@ fun CrashReportScreen(fileName: String) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surfaceBright)
+                    .background(MaterialTheme.colorScheme.card)
                     .horizontalScroll(
                         rememberScrollState()
                     ),
@@ -80,7 +81,7 @@ fun CrashReportScreen(fileName: String) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.card, MaterialTheme.shapes.medium)
                     .padding(12.dp),
             ) {
                 Text(text = "Device Information", style = MaterialTheme.typography.titleMedium)

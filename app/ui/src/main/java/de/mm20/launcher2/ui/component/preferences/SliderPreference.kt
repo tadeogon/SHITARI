@@ -1,10 +1,10 @@
 package de.mm20.launcher2.ui.component.preferences
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.text.DecimalFormat
 import kotlin.math.floor
@@ -39,47 +38,55 @@ fun SliderPreference(
         trackRange = min..max,
         steps = step?.let { ((max - min) / it).toInt() - 1 } ?: 0,
     )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
-            .padding(
-                start = if (icon != null || iconPadding) 8.dp else 16.dp,
-                end = 16.dp,
-            )
-            .alpha(if (enabled) 1f else 0.38f),
-    ) {
-        if (icon != null || iconPadding) {
-            Box(
-                modifier = Modifier
-                    .width(56.dp)
-                    .padding(end = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                if (icon != null) {
-                    Icon(
-                        painter = painterResource(icon),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+    PreferenceRow {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = PreferencePadding)
+                .padding(top = 13.dp, bottom = 5.dp)
+                .alpha(if (enabled) 1f else 0.38f),
+        ) {
+            if (icon != null || iconPadding) {
+                Box(
+                    modifier = Modifier.width(PreferenceIconSlot),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (icon != null) {
+                        Icon(
+                            painter = painterResource(icon),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
-        }
-        Column(
-            modifier = Modifier.weight(1f)
-                .padding(vertical = 16.dp)
-        ) {
-            Text(
-                modifier = Modifier.padding(start = 2.dp),
-                text = title,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.weight(1f)
             ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    CompositionLocalProvider(
+                        LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
+                    ) {
+                        if (label != null) {
+                            label(sliderState.value)
+                        } else {
+                            val decimalPlaces = -log(step ?: 0.01f, 10f)
+                            val format = remember {
+                                DecimalFormat().apply {
+                                    maximumFractionDigits = floor(decimalPlaces).toInt()
+                                    minimumFractionDigits = 0
+                                }
+                            }
+                            SliderValue(format.format(sliderState.value))
+                        }
+                    }
+                }
                 Slider(
-                    modifier = Modifier.weight(1f),
+                    enabled = enabled,
                     state = sliderState,
                     onValueChange = {
                         sliderState.value = it
@@ -88,24 +95,20 @@ fun SliderPreference(
                         onValueChanged(sliderState.value)
                     },
                 )
-                if (label != null) {
-                    label(sliderState.value)
-                } else {
-                    val decimalPlaces = -log(step ?: 0.01f, 10f)
-                    val format = remember { DecimalFormat().apply {
-                        maximumFractionDigits = floor(decimalPlaces).toInt()
-                        minimumFractionDigits = 0
-                    } }
-                    Text(
-                        modifier = Modifier.width(56.dp).padding(start = 24.dp),
-                        text = format.format(sliderState.value),
-                        style = MaterialTheme.typography.titleSmall,
-                        textAlign = TextAlign.Center,
-                    )
-                }
             }
         }
     }
+}
+
+/** Valor actual de un [SliderPreference], a la derecha del título. */
+@Composable
+fun SliderValue(text: String) {
+    Text(
+        modifier = Modifier.padding(start = 16.dp),
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        maxLines = 1,
+    )
 }
 
 @Composable
@@ -161,11 +164,7 @@ inline fun <reified T: Enum<T>> SliderPreference(
         label = if (labels == null) null else {
             {
                 val idx = labels.indexOfFirst { l -> l.value == values[it] }
-                Text(
-                    modifier = Modifier.width(68.dp).padding(start = 12.dp),
-                    text = if (idx != -1) labels[idx].label else "",
-                    style = MaterialTheme.typography.titleSmall
-                )
+                SliderValue(if (idx != -1) labels[idx].label else "")
             }
         }
     )

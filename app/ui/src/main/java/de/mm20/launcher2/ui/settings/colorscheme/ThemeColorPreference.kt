@@ -63,6 +63,7 @@ import de.mm20.launcher2.ui.ktx.hct
 import hct.Hct
 import kotlin.math.roundToInt
 import de.mm20.launcher2.themes.colors.Color as ThemeColor
+import de.mm20.launcher2.ui.theme.card
 
 @Composable
 fun ThemeColorPreference(
@@ -82,7 +83,7 @@ fun ThemeColorPreference(
             .clickable(
                 onClick = { showDialog = true },
             )
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .background(MaterialTheme.colorScheme.card)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

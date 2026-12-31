@@ -73,7 +73,7 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.ktx.animateShapeAsState
-import de.mm20.launcher2.ui.theme.neumorphism.neumorphicSurface
+import de.mm20.launcher2.ui.theme.launcherSurface
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppWidgetConfig
 import de.mm20.launcher2.widgets.AllAppsWidget
@@ -409,10 +409,9 @@ fun WidgetPickerSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .neumorphicSurface(
+                            .launcherSurface(
                                 shape = shape,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                elevation = 8.dp,
                             )
                             .clickable {
                                 val id = UUID.randomUUID()
@@ -473,10 +472,9 @@ fun WidgetPickerSheet(
                     Row(
                         modifier = Modifier
                             .padding(top = 7.dp)
-                            .neumorphicSurface(
+                            .launcherSurface(
                                 shape = shape,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                elevation = 8.dp,
                             )
                             .clickable(enabled = !expandAllGroups) {
                                 viewModel.toggleGroup(group.packageName)
@@ -527,10 +525,9 @@ fun WidgetPickerSheet(
                             modifier = Modifier
                                 .animateItem()
                                 .fillMaxWidth()
-                                .neumorphicSurface(
+                                .launcherSurface(
                                     shape = shape,
                                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    elevation = 8.dp,
                                 )
                                 .clickable {
                                     bindAppWidgetStarter.launch(it)

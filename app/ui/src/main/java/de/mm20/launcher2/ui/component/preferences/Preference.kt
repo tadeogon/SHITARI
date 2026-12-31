@@ -20,7 +20,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.theme.neumorphism.neumorphicSurface
+import de.mm20.launcher2.ui.theme.card
+import de.mm20.launcher2.ui.theme.launcherSurface
+
+/** Distancia del borde al contenido de una fila de ajustes. */
+internal val PreferencePadding = 20.dp
+
+/** Lugar que ocupa el ícono, contando el espacio hasta el texto. */
+internal val PreferenceIconSlot = 44.dp
+
+/**
+ * Fila de ajustes. Varias filas dentro de un [PreferenceCategory] forman un solo bloque: el bloque
+ * redondea las esquinas de afuera y cada fila solo el corte con la vecina.
+ */
+@Composable
+internal fun PreferenceRow(
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.card,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .launcherSurface(MaterialTheme.shapes.extraSmall, containerColor)
+            .heightIn(min = 60.dp),
+        content = content,
+    )
+}
 
 @Composable
 fun Preference(
@@ -30,58 +57,49 @@ fun Preference(
     onClick: () -> Unit = {},
     controls: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
+    containerColor: Color = MaterialTheme.colorScheme.card,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .neumorphicSurface(
-                shape = MaterialTheme.shapes.medium,
-                color = containerColor,
-                elevation = 4.dp,
-            )
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(
-                start = if (icon != null) 8.dp else 16.dp,
-                end = 16.dp,
-            )
-            .alpha(if (enabled) 1f else 0.38f),
+    PreferenceRow(
+        containerColor = containerColor,
     ) {
-        if (icon != null) {
-            Box(
-                modifier = Modifier
-                    .width(56.dp)
-                    .padding(end = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                icon()
-            }
-        } else {
-            Box(modifier = Modifier.size(0.dp))
-        }
-        Column(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .weight(1f)
-                .padding(vertical = 16.dp),
+                .heightIn(min = 60.dp)
+                .clickable(enabled = enabled, onClick = onClick)
+                .padding(horizontal = PreferencePadding, vertical = 13.dp)
+                .alpha(if (enabled) 1f else 0.38f),
         ) {
-            ProvideTextStyle(value = MaterialTheme.typography.titleMedium) {
-                title()
-            }
-            if (summary != null) {
-                CompositionLocalProvider(
-                    LocalTextStyle provides MaterialTheme.typography.bodyMedium,
-                    LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+            if (icon != null) {
+                Box(
+                    modifier = Modifier.width(PreferenceIconSlot),
+                    contentAlignment = Alignment.CenterStart,
                 ) {
-                    summary()
+                    icon()
                 }
             }
-        }
-        if (controls != null) {
-            Box(
-                modifier = Modifier.padding(start = 24.dp)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                controls()
+                ProvideTextStyle(value = MaterialTheme.typography.titleMedium) {
+                    title()
+                }
+                if (summary != null) {
+                    CompositionLocalProvider(
+                        LocalTextStyle provides MaterialTheme.typography.bodyMedium,
+                        LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+                    ) {
+                        summary()
+                    }
+                }
+            }
+            if (controls != null) {
+                Box(
+                    modifier = Modifier.padding(start = 16.dp)
+                ) {
+                    controls()
+                }
             }
         }
     }
@@ -96,7 +114,7 @@ fun Preference(
     onClick: () -> Unit = {},
     controls: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
+    containerColor: Color = MaterialTheme.colorScheme.card,
 ) {
     Preference(
         title = {
@@ -125,7 +143,7 @@ fun Preference(
     onClick: () -> Unit = {},
     controls: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
+    containerColor: Color = MaterialTheme.colorScheme.card,
 ) {
     Preference(
         title,
@@ -134,7 +152,7 @@ fun Preference(
                 Icon(
                     painter = painterResource(icon),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }, iconPadding, summary, onClick, controls, enabled, containerColor,

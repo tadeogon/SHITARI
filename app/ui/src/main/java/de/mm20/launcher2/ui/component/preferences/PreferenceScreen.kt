@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.theme.page
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropColumn
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropListState
 import de.mm20.launcher2.ui.component.dragndrop.rememberLazyDragAndDropListState
@@ -52,7 +53,7 @@ fun PreferenceScreen(
             Text(
                 title,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(end = 16.dp),
                 maxLines = 1
             )
         },
@@ -74,7 +75,7 @@ fun PreferenceScreen(
     content: LazyListScope.() -> Unit,
 ) {
 
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         topBar = {
@@ -85,7 +86,7 @@ fun PreferenceScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.page
     ) {
         LazyColumn(
             modifier = Modifier
@@ -95,8 +96,8 @@ fun PreferenceScreen(
             content = content,
             verticalArrangement = verticalArrangement,
             contentPadding = PaddingValues(
-                top = it.calculateTopPadding() + 12.dp,
-                bottom = it.calculateBottomPadding() + 12.dp,
+                top = it.calculateTopPadding() + 4.dp,
+                bottom = it.calculateBottomPadding() + 24.dp,
                 start = 12.dp,
                 end = 12.dp
             )
@@ -114,7 +115,7 @@ fun DragAndDropPreferenceScreen(
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(1.dp),
     content: LazyListScope.() -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         topBar = {
@@ -125,7 +126,7 @@ fun DragAndDropPreferenceScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.page
     ) {
         LazyDragAndDropColumn(
             modifier = Modifier
@@ -135,8 +136,8 @@ fun DragAndDropPreferenceScreen(
             content = content,
             verticalArrangement = verticalArrangement,
             contentPadding = PaddingValues(
-                top = it.calculateTopPadding() + 12.dp,
-                bottom = it.calculateBottomPadding() + 12.dp,
+                top = it.calculateTopPadding() + 4.dp,
+                bottom = it.calculateBottomPadding() + 24.dp,
                 start = 12.dp,
                 end = 12.dp
             ),
@@ -157,11 +158,11 @@ private fun PreferenceScreenTopBar(
     val colorScheme = MaterialTheme.colorScheme
     val activity = LocalActivity.current
 
-    CenterAlignedTopAppBar(
+    MediumFlexibleTopAppBar(
         title = title,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.page,
+            scrolledContainerColor = MaterialTheme.colorScheme.page,
         ),
         navigationIcon = {
             IconButton(onClick = {
@@ -173,7 +174,7 @@ private fun PreferenceScreenTopBar(
             }) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_back_24px),
-                    contentDescription = "Back"
+                    contentDescription = stringResource(R.string.menu_back)
                 )
             }
         },

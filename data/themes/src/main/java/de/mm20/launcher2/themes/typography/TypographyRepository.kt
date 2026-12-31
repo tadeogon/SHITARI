@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+/** Ancho de la letra en títulos y números grandes. 100 es el normal. */
+private const val BrandWidth = 112f
+
 class TypographyRepository(
     private val context: Context,
     private val database: AppDatabase,
@@ -78,7 +81,7 @@ class TypographyRepository(
             builtIn = true,
             name = "Google Sans",
             fonts = mapOf(
-                "brand" to FontFamily.LauncherDefault(),
+                "brand" to FontFamily.LauncherDefault(mapOf("wdth" to BrandWidth)),
                 "plain" to FontFamily.LauncherDefault(),
             ),
             styles = DefaultTextStyles,
@@ -91,7 +94,7 @@ class TypographyRepository(
             builtIn = true,
             name = "Google Sans (Rounded)",
             fonts = mapOf(
-                "brand" to FontFamily.LauncherDefault(mapOf("ROND" to 100f)),
+                "brand" to FontFamily.LauncherDefault(mapOf("ROND" to 100f, "wdth" to BrandWidth)),
                 "plain" to FontFamily.LauncherDefault(mapOf("ROND" to 100f)),
             ),
             styles = DefaultTextStyles,

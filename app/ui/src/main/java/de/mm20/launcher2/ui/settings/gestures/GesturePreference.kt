@@ -55,6 +55,7 @@ import de.mm20.launcher2.ui.ktx.toPixels
 import kotlinx.coroutines.flow.combine
 import org.koin.compose.koinInject
 import kotlin.reflect.KClass
+import de.mm20.launcher2.ui.theme.card
 
 @Composable
 internal fun GesturePreference(
@@ -344,7 +345,7 @@ private fun GestureItem(
     val transition = updateTransition(selected)
     val backgroundColor by transition.animateColor {
         if (it) MaterialTheme.colorScheme.secondaryContainer
-        else MaterialTheme.colorScheme.surfaceBright
+        else MaterialTheme.colorScheme.card
     }
     val textColor by transition.animateColor {
         if (it) MaterialTheme.colorScheme.onSecondaryContainer

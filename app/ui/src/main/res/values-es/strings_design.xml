@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_screen">Tu pantalla</string>
+    <string name="settings_group_use">Cómo la usás</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_entry_look">Color, letra y forma</string>
+    <string name="settings_entry_icons">Íconos y cuadrícula</string>
+    <string name="settings_entry_search">Buscador y cajón de apps</string>
+    <string name="settings_summary_home">Reloj, widgets, buscador y fondo</string>
+    <string name="settings_summary_look">%1$s, %2$s</string>
+    <string name="settings_summary_mode_light">modo claro</string>
+    <string name="settings_summary_mode_dark">modo oscuro</string>
+    <string name="settings_summary_mode_system">claro u oscuro según el celu</string>
+    <string name="settings_summary_icons_list">Apps en lista</string>
+    <string name="settings_summary_drawer_grid">Cajón en cuadrícula</string>
+    <string name="settings_summary_drawer_list">Cajón en lista con abecedario</string>
+    <string name="settings_summary_gestures">Qué hace cada toque y deslizamiento</string>
+    <string name="settings_summary_integrations">Clima, música, calendario y cuentas</string>
+    <string name="settings_summary_plugins">Extensiones instaladas</string>
+    <string name="settings_summary_locale">Idioma, hora y unidades</string>
+    <string name="settings_summary_backup">Guardar o traer tu configuración</string>
+    <string name="settings_summary_debug">Registros y herramientas para ver fallas</string>
+    <plurals name="settings_summary_icons_grid">
+        <item quantity="one">%1$d columna</item>
+        <item quantity="other">%1$d columnas</item>
+    </plurals>
+</resources>

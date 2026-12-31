@@ -74,6 +74,7 @@ import java.util.UUID
 import kotlin.math.max
 import kotlin.math.min
 import de.mm20.launcher2.themes.shapes.Shape as ThemeShape
+import de.mm20.launcher2.ui.theme.card
 
 @Serializable
 data class ShapeSchemeSettingsRoute(
@@ -414,7 +415,7 @@ fun ShapePreference(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .background(MaterialTheme.colorScheme.card)
             .clickable(
                 onClick = { showDialog = true },
             )

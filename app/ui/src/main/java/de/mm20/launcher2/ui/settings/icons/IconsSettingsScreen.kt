@@ -60,6 +60,7 @@ import de.mm20.launcher2.ui.component.preferences.SliderPreference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.theme.card
 
 @Serializable
 data object IconsSettingsRoute : NavKey
@@ -347,7 +348,7 @@ private fun IconPackSelectorSheet(
                             else -> xs
                         })
                         .background(
-                            MaterialTheme.colorScheme.surfaceBright,
+                            MaterialTheme.colorScheme.card,
                         )
                         .clickable {
                             onSelect(pack)

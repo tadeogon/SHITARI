@@ -52,6 +52,7 @@ import kotlinx.serialization.Serializable
 import java.text.DecimalFormat
 import java.util.UUID
 import kotlin.math.round
+import de.mm20.launcher2.ui.theme.card
 
 @Serializable
 data class TransparencySchemeSettingsRoute(
@@ -232,7 +233,7 @@ private fun TransparencyPreference(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .background(MaterialTheme.colorScheme.card)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

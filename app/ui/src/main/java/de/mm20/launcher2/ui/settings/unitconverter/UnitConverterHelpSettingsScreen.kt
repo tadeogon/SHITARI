@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
+import de.mm20.launcher2.ui.theme.page
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -71,7 +72,7 @@ fun UnitConverterHelpSettingsScreen() {
 @Composable
 private fun DimensionHeader(dimension: Dimension) {
     Row(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer).fillMaxWidth()
+        modifier = Modifier.background(MaterialTheme.colorScheme.page).fillMaxWidth()
             .padding(start = 8.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -11,13 +11,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.theme.neumorphism.neumorphicSurface
+import de.mm20.launcher2.ui.theme.launcherSurface
 import de.mm20.launcher2.ui.theme.transparency.transparency
 
 @Composable
 fun LauncherCard(
     modifier: Modifier = Modifier,
-    elevation: Dp = 2.dp,
+    elevation: Dp = 0.dp,
     backgroundOpacity: Float = MaterialTheme.transparency.surface,
     shape: Shape = MaterialTheme.shapes.medium,
     color: Color = MaterialTheme.colorScheme.surface.copy(
@@ -30,11 +30,7 @@ fun LauncherCard(
 ) {
     val hasBackground = backgroundOpacity > 0.01f
     val surfaceModifier = if (hasBackground) {
-        modifier.neumorphicSurface(
-            shape = shape,
-            color = color,
-            elevation = elevation.coerceAtLeast(8.dp),
-        )
+        modifier.launcherSurface(shape = shape, color = color, lift = elevation)
     } else {
         modifier.clip(shape)
     }

@@ -88,6 +88,7 @@ import kotlin.math.roundToInt
 import de.mm20.launcher2.themes.typography.FontFamily as ThemeFontFamily
 import de.mm20.launcher2.themes.typography.FontWeight as ThemeFontWeight
 import de.mm20.launcher2.themes.typography.TextStyle as ThemeTextStyle
+import de.mm20.launcher2.ui.theme.card
 
 @Serializable
 data class TypographySettingsRoute(
@@ -777,7 +778,7 @@ private fun FontPreference(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.background(
-            MaterialTheme.colorScheme.surfaceBright,
+            MaterialTheme.colorScheme.card,
             MaterialTheme.shapes.extraSmall
         )
     ) {

@@ -28,7 +28,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import de.mm20.launcher2.ui.component.Switch
 import androidx.compose.material3.Text
 import de.mm20.launcher2.ui.component.TextButton
 import androidx.compose.material3.VerticalDivider

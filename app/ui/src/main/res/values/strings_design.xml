@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_screen">Your screen</string>
+    <string name="settings_group_use">How you use it</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_entry_look">Color, type and shape</string>
+    <string name="settings_entry_icons">Icons and grid</string>
+    <string name="settings_entry_search">Search and app drawer</string>
+    <string name="settings_summary_home">Clock, widgets, search bar and wallpaper</string>
+    <string name="settings_summary_look">%1$s, %2$s</string>
+    <string name="settings_summary_mode_light">light mode</string>
+    <string name="settings_summary_mode_dark">dark mode</string>
+    <string name="settings_summary_mode_system">light or dark, like your phone</string>
+    <string name="settings_summary_icons_list">Apps in a list</string>
+    <string name="settings_summary_drawer_grid">Grid drawer</string>
+    <string name="settings_summary_drawer_list">List drawer with alphabet</string>
+    <string name="settings_summary_gestures">What each tap and swipe does</string>
+    <string name="settings_summary_integrations">Weather, music, calendar and accounts</string>
+    <string name="settings_summary_plugins">Installed extensions</string>
+    <string name="settings_summary_locale">Language, time and units</string>
+    <string name="settings_summary_backup">Save or restore your setup</string>
+    <string name="settings_summary_debug">Logs and tools to look into problems</string>
+    <plurals name="settings_summary_icons_grid">
+        <item quantity="one">%1$d column</item>
+        <item quantity="other">%1$d columns</item>
+    </plurals>
+</resources>
