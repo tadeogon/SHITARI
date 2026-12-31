@@ -9,7 +9,12 @@ import java.util.UUID
 
 @Serializable
 data class WeatherWidgetConfig(
+    /** Curva de temperatura de las próximas horas. */
     val showForecast: Boolean = true,
+    /** Fila con los próximos días. */
+    val showDays: Boolean = true,
+    /** Viento, humedad y UV en palabras. */
+    val showDetails: Boolean = true,
 )
 
 data class WeatherWidget(

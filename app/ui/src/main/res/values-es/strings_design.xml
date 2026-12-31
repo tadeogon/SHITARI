@@ -24,4 +24,31 @@
         <item quantity="one">%1$d columna</item>
         <item quantity="other">%1$d columnas</item>
     </plurals>
+    <string name="weather_now">Ahora</string>
+    <string name="weather_timeline">Temperatura de las próximas horas</string>
+    <string name="weather_condition_in">%1$s en %2$s</string>
+    <string name="weather_condition_on">%1$s el %2$s</string>
+    <plurals name="weather_condition_at">
+        <item quantity="one">%1$s a la %2$s</item>
+        <item quantity="other">%1$s a las %2$s</item>
+    </plurals>
+    <string name="weather_high_low">Máxima %1$s, mínima %2$s</string>
+    <plurals name="weather_rain_from">
+        <item quantity="one">Lluvia probable desde la %1$s</item>
+        <item quantity="other">Lluvia probable desde las %1$s</item>
+    </plurals>
+    <plurals name="weather_rain_until">
+        <item quantity="one">La lluvia afloja a la %1$s</item>
+        <item quantity="other">La lluvia afloja a las %1$s</item>
+    </plurals>
+    <string name="weather_detail_rain">lluvia %1$s</string>
+    <string name="weather_detail_rain_amount">lluvia %1$s (%2$s)</string>
+    <string name="weather_detail_wind">viento %1$s</string>
+    <string name="weather_detail_wind_from">viento %1$s %2$s</string>
+    <string name="weather_detail_humidity">humedad %1$s</string>
+    <string name="weather_source">Datos de %1$s, %2$s</string>
+    <string name="widget_config_weather_curve">Curva de las próximas horas</string>
+    <string name="widget_config_weather_days">Próximos días</string>
+    <string name="widget_config_weather_details">Viento, humedad y UV</string>
+    <string name="widget_config_music_cover_color">Tarjeta del color de la tapa</string>
 </resources>

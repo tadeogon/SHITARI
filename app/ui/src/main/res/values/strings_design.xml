@@ -24,4 +24,31 @@
         <item quantity="one">%1$d column</item>
         <item quantity="other">%1$d columns</item>
     </plurals>
+    <string name="weather_now">Now</string>
+    <string name="weather_timeline">Temperature for the next hours</string>
+    <string name="weather_condition_in">%1$s in %2$s</string>
+    <string name="weather_condition_on">%1$s on %2$s</string>
+    <plurals name="weather_condition_at">
+        <item quantity="one">%1$s at %2$s</item>
+        <item quantity="other">%1$s at %2$s</item>
+    </plurals>
+    <string name="weather_high_low">High %1$s, low %2$s</string>
+    <plurals name="weather_rain_from">
+        <item quantity="one">Rain likely from %1$s</item>
+        <item quantity="other">Rain likely from %1$s</item>
+    </plurals>
+    <plurals name="weather_rain_until">
+        <item quantity="one">Rain eases at %1$s</item>
+        <item quantity="other">Rain eases at %1$s</item>
+    </plurals>
+    <string name="weather_detail_rain">rain %1$s</string>
+    <string name="weather_detail_rain_amount">rain %1$s (%2$s)</string>
+    <string name="weather_detail_wind">wind %1$s</string>
+    <string name="weather_detail_wind_from">%1$s wind %2$s</string>
+    <string name="weather_detail_humidity">humidity %1$s</string>
+    <string name="weather_source">Data from %1$s, %2$s</string>
+    <string name="widget_config_weather_curve">Curve for the next hours</string>
+    <string name="widget_config_weather_days">Next days</string>
+    <string name="widget_config_weather_details">Wind, humidity and UV</string>
+    <string name="widget_config_music_cover_color">Card in the colour of the cover</string>
 </resources>

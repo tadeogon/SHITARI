@@ -172,11 +172,28 @@ fun ColumnScope.ConfigureWeatherWidget(
             modifier = Modifier.fillMaxWidth()
         ) {
             SwitchPreference(
-                title = stringResource(R.string.widget_config_weather_compact),
+                title = stringResource(R.string.widget_config_weather_curve),
                 iconPadding = false,
-                value = !widget.config.showForecast,
+                value = widget.config.showForecast,
                 onValueChanged = {
-                    onWidgetUpdated(widget.copy(config = widget.config.copy(showForecast = !it)))
+                    onWidgetUpdated(widget.copy(config = widget.config.copy(showForecast = it)))
+                }
+            )
+            SwitchPreference(
+                title = stringResource(R.string.widget_config_weather_days),
+                iconPadding = false,
+                enabled = widget.config.showForecast,
+                value = widget.config.showDays,
+                onValueChanged = {
+                    onWidgetUpdated(widget.copy(config = widget.config.copy(showDays = it)))
+                }
+            )
+            SwitchPreference(
+                title = stringResource(R.string.widget_config_weather_details),
+                iconPadding = false,
+                value = widget.config.showDetails,
+                onValueChanged = {
+                    onWidgetUpdated(widget.copy(config = widget.config.copy(showDetails = it)))
                 }
             )
         }
@@ -591,6 +608,14 @@ fun ColumnScope.ConfigureMusicWidget(
         Column(
             modifier = Modifier.fillMaxWidth()
         ) {
+            SwitchPreference(
+                title = stringResource(R.string.widget_config_music_cover_color),
+                iconPadding = false,
+                value = widget.config.coverColor,
+                onValueChanged = {
+                    onWidgetUpdated(widget.copy(config = widget.config.copy(coverColor = it)))
+                }
+            )
             SwitchPreference(
                 title = stringResource(R.string.music_widget_interactive_progress_bar),
                 iconPadding = false,

@@ -164,7 +164,7 @@ private fun formatKmH(
         return NumberFormatter
             .withLocale(
                 Locale.getDefault()
-            ).unitWidth(NumberFormatter.UnitWidth.NARROW)
+            ).unitWidth(NumberFormatter.UnitWidth.SHORT)
             .precision(Precision.maxFraction(0))
             .format(Measure(kmH, MeasureUnit.KILOMETER_PER_HOUR)).toString()
     } else {
@@ -183,7 +183,7 @@ private fun formatMpH(
         return NumberFormatter
             .withLocale(
                 Locale.getDefault()
-            ).unitWidth(NumberFormatter.UnitWidth.NARROW)
+            ).unitWidth(NumberFormatter.UnitWidth.SHORT)
             .precision(Precision.maxFraction(0))
             .format(Measure(mph, MeasureUnit.MILE_PER_HOUR)).toString()
     } else {
@@ -202,7 +202,7 @@ private fun formatMps(
         return NumberFormatter
             .withLocale(
                 Locale.getDefault()
-            ).unitWidth(NumberFormatter.UnitWidth.NARROW)
+            ).unitWidth(NumberFormatter.UnitWidth.SHORT)
             .precision(Precision.maxFraction(0))
             .format(Measure(mps, MeasureUnit.METER_PER_SECOND)).toString()
     } else {
@@ -253,7 +253,7 @@ internal fun formatPercent(
         return NumberFormatter
             .withLocale(
                 Locale.getDefault()
-            ).unitWidth(NumberFormatter.UnitWidth.NARROW)
+            ).unitWidth(NumberFormatter.UnitWidth.SHORT)
             .precision(Precision.maxFraction(0))
             .format(Measure(percent, MeasureUnit.PERCENT)).toString()
     } else {
@@ -284,7 +284,7 @@ private fun formatMillimeters(
         return NumberFormatter
             .withLocale(
                 Locale.getDefault()
-            ).unitWidth(NumberFormatter.UnitWidth.NARROW)
+            ).unitWidth(NumberFormatter.UnitWidth.SHORT)
             .precision(Precision.maxFraction(1))
             .format(Measure(millimeters, MeasureUnit.MILLIMETER)).toString()
     } else {
@@ -303,7 +303,7 @@ private fun formatInches(
         return NumberFormatter
             .withLocale(
                 Locale.getDefault()
-            ).unitWidth(NumberFormatter.UnitWidth.NARROW)
+            ).unitWidth(NumberFormatter.UnitWidth.SHORT)
             .precision(Precision.maxFraction(1))
             .format(Measure(inches, MeasureUnit.INCH)).toString()
     } else {
