@@ -48,15 +48,12 @@ class NotificationService : NotificationListenerService() {
     override fun onNotificationRankingUpdate(rankingMap: RankingMap?) {
         super.onNotificationRankingUpdate(rankingMap)
         scope.launch {
-            val notifications = notificationRepository.getNotifications()
-
             val ranking = Ranking()
-            val updatedNotifications = notifications.map {
-                rankingMap?.getRanking(it.key, ranking)
-                Notification(it, ranking)
+            // In one step: a notification that arrives in the meantime must not get lost
+            notificationRepository.updateNotifications {
+                if (rankingMap?.getRanking(it.key, ranking) == true) Notification(it, ranking)
+                else it
             }
-
-            notificationRepository.setNotifications(updatedNotifications)
         }
     }
 

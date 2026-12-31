@@ -61,6 +61,7 @@ internal class SearchServiceImpl(
             val results = MutableStateFlow(
                 initialResults?.let {
                     it.copy(
+                        ready = emptySet(),
                         apps = if (filters.apps) it.apps else null,
                         shortcuts = if (filters.shortcuts) it.shortcuts else null,
                         contacts = if (filters.contacts) it.contacts else null,
@@ -119,7 +120,7 @@ internal class SearchServiceImpl(
                 searchActionService.search(query)
                     .collectLatest { r ->
                         results.update {
-                            it.copy(searchActions = r)
+                            it.copy(searchActions = r, ready = it.ready + SearchResultType.Actions)
                         }
                     }
             }
@@ -133,7 +134,7 @@ internal class SearchServiceImpl(
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
                             results.update {
-                                it.copy(apps = r)
+                                it.copy(apps = r, ready = it.ready + SearchResultType.Apps)
                             }
                         }
                 }
@@ -148,7 +149,7 @@ internal class SearchServiceImpl(
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
                             results.update {
-                                it.copy(shortcuts = r)
+                                it.copy(shortcuts = r, ready = it.ready + SearchResultType.Shortcuts)
                             }
                         }
                 }
@@ -163,7 +164,7 @@ internal class SearchServiceImpl(
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
                             results.update {
-                                it.copy(contacts = r)
+                                it.copy(contacts = r, ready = it.ready + SearchResultType.Contacts)
                             }
                         }
                 }
@@ -178,7 +179,7 @@ internal class SearchServiceImpl(
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
                             results.update {
-                                it.copy(calendars = r)
+                                it.copy(calendars = r, ready = it.ready + SearchResultType.Calendars)
                             }
                         }
                 }
@@ -212,7 +213,7 @@ internal class SearchServiceImpl(
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
                             results.update {
-                                it.copy(websites = r)
+                                it.copy(websites = r, ready = it.ready + SearchResultType.Websites)
                             }
                         }
                 }
@@ -228,7 +229,7 @@ internal class SearchServiceImpl(
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
                             results.update {
-                                it.copy(wikipedia = r)
+                                it.copy(wikipedia = r, ready = it.ready + SearchResultType.Articles)
                             }
                         }
                 }
@@ -244,7 +245,7 @@ internal class SearchServiceImpl(
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
                             results.update {
-                                it.copy(locations = r)
+                                it.copy(locations = r, ready = it.ready + SearchResultType.Locations)
                             }
                         }
                 }
@@ -262,7 +263,7 @@ internal class SearchServiceImpl(
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
                             results.update {
-                                it.copy(files = r)
+                                it.copy(files = r, ready = it.ready + SearchResultType.Files)
                             }
                         }
                 }
@@ -327,7 +328,16 @@ data class SearchResults(
     val wikipedia: List<Article>? = null,
     val locations: List<Location>? = null,
     val searchActions: List<SearchAction>? = null,
+    /**
+     * The types that already have the results of this search. The others still hold the ones of
+     * the previous search, so that the list does not flicker while typing.
+     */
+    val ready: Set<SearchResultType> = emptySet(),
 )
+
+enum class SearchResultType {
+    Apps, Shortcuts, Contacts, Calendars, Files, Websites, Articles, Locations, Actions,
+}
 
 data class AllAppsResults(
     val standardProfileApps: List<Application>,

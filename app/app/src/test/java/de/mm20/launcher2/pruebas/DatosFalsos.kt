@@ -18,6 +18,7 @@ import android.media.session.PlaybackState.CustomAction
 import android.net.Uri
 import android.os.BatteryManager
 import android.provider.CalendarContract
+import android.provider.ContactsContract
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.music.MusicService
 import de.mm20.launcher2.music.PlaybackState
@@ -172,8 +173,8 @@ class CalendarioFalso : ContentProvider() {
                     .atZone(zonaEvento).toInstant().toEpochMilli()
                 val fin = inicio + e.minutos * 60_000
                 if (limites.size == 2 && (fin < limites[0] || inicio > limites[1])) return@forEachIndexed
-                val buscado = selectionArgs?.firstOrNull()?.trim('%')
-                if (buscado != null && !e.titulo.contains(buscado, true)) return@forEachIndexed
+                val buscado = selectionArgs?.firstOrNull()
+                if (buscado != null && !e.titulo.coincideLike(buscado)) return@forEachIndexed
                 cursor.addRow(columnas.map<String, Any?> {
                     when (it) {
                         CalendarContract.Instances.EVENT_ID -> i + 1L
@@ -208,6 +209,60 @@ class CalendarioFalso : ContentProvider() {
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
     override fun delete(uri: Uri, s: String?, a: Array<out String>?) = 0
     override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
+}
+
+/** Como el LIKE de la base de datos de Android: % es cualquier cosa y _ una letra cualquiera. */
+fun String.coincideLike(patron: String): Boolean = Regex(
+    patron.map { if (it == '%') ".*" else if (it == '_') "." else Regex.escape(it.toString()) }.joinToString(""),
+    setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+).matches(this)
+
+/** Agenda de contactos con lo justo para probar la búsqueda. */
+class ContactosFalsos : ContentProvider() {
+    private val contactos = listOf("José Benítez" to "3764123456", "Ñañdú Pérez" to "3764999888")
+
+    override fun onCreate() = true
+    override fun query(
+        uri: Uri, projection: Array<out String>?, selection: String?,
+        selectionArgs: Array<out String>?, sortOrder: String?
+    ): Cursor {
+        val ruta = uri.path.orEmpty()
+        val datos = ContactsContract.Data.CONTENT_URI.path!!
+        val columnas = projection ?: arrayOf("_id", "mimetype", "data1", "data2", "data3", "account_type_and_data_set")
+        val cursor = MatrixCursor(columnas)
+        contactos.forEachIndexed { i, (nombre, numero) ->
+            val id = i + 1L
+            fun fila(vararg extra: Pair<String, Any?>) {
+                val valores = mapOf<String, Any?>(
+                    "_id" to id, "contact_id" to id, "lookup" to "clave$id",
+                    "display_name" to nombre, "display_name_alt" to nombre,
+                    "sort_key" to nombre, "phonetic_name" to null,
+                ) + extra
+                cursor.addRow(columnas.map { valores[it] })
+            }
+            when {
+                ruta.contains("/filter/") -> {
+                    if (uri.lastPathSegment.orEmpty() in numero) fila()
+                }
+                ruta == datos -> if (Regex("\\b$id\\b").containsMatchIn(selection.orEmpty())) {
+                    fila("mimetype" to ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE, "data1" to nombre)
+                    fila("mimetype" to ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE, "data1" to numero, "data2" to 2)
+                }
+                selection.orEmpty().contains("LIKE") -> if (selectionArgs!!.any { nombre.coincideLike(it) }) fila()
+                else -> if (selectionArgs?.contains("$id") ?: Regex("\\b$id\\b").containsMatchIn(selection.orEmpty())) fila()
+            }
+        }
+        return cursor
+    }
+
+    override fun getType(uri: Uri): String? = null
+    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, s: String?, a: Array<out String>?) = 0
+    override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
+}
+
+fun ponerContactos() {
+    ShadowContentResolver.registerProviderInternal(ContactsContract.AUTHORITY, ContactosFalsos())
 }
 
 fun ponerCalendario() {

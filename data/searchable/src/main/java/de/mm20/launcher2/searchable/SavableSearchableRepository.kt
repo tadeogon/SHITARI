@@ -21,7 +21,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
@@ -401,7 +404,7 @@ internal class SavableSearchableRepositoryImpl(
         return database.searchableDao().getWeights(keys)
     }
 
-    private suspend fun fromDatabaseEntity(entity: SavedSearchableEntity): SavedSearchable {
+    private suspend fun deserialize(entity: SavedSearchableEntity): SavableSearchable? {
         val deserializer: SearchableDeserializer? = try {
             get(named(entity.type))
         } catch (e: NoDefinitionFoundException) {
@@ -411,8 +414,12 @@ internal class SavableSearchableRepositoryImpl(
             CrashReporter.logException(e)
             null
         }
-        val searchable = deserializer?.deserialize(entity.serializedSearchable)
-        if (searchable == null) removeInvalidItem(entity.key)
+        return deserializer?.deserialize(entity.serializedSearchable)
+    }
+
+    private suspend fun fromDatabaseEntity(entity: SavedSearchableEntity): SavedSearchable {
+        val searchable = deserialize(entity)
+        if (searchable == null) removeIfStillInvalid(entity.key)
         return SavedSearchable(
             key = entity.key,
             searchable = searchable,
@@ -421,6 +428,25 @@ internal class SavableSearchableRepositoryImpl(
             visibility = VisibilityLevel.fromInt(entity.visibility),
             weight = entity.weight
         )
+    }
+
+    private val suspects = ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * An app that is being updated does not exist for a few seconds. Deleting it right away would
+     * make it lose its place in the favorites, so check again later.
+     */
+    private fun removeIfStillInvalid(key: String) {
+        if (!suspects.add(key)) return
+        scope.launch {
+            try {
+                delay(10.minutes)
+                val entity = database.searchableDao().getByKey(key).firstOrNull() ?: return@launch
+                if (deserialize(entity) == null) removeInvalidItem(key)
+            } finally {
+                suspects.remove(key)
+            }
+        }
     }
 
     private fun removeInvalidItem(key: String) {

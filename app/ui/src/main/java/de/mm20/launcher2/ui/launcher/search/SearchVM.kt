@@ -31,6 +31,7 @@ import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.ResultScore
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.SearchFilters
+import de.mm20.launcher2.search.SearchResultType
 import de.mm20.launcher2.search.SearchResults
 import de.mm20.launcher2.search.SearchService
 import de.mm20.launcher2.search.Searchable
@@ -171,7 +172,17 @@ class SearchVM : ViewModel(), KoinComponent {
         search("", forceRestart = true)
     }
 
+    /** Whether [bestMatch] belongs to the current query, and not to the previous one. */
+    private var bestMatchReady = false
+
+    /** Enter was pressed before the results arrived: launch as soon as they do. */
+    private var pendingLaunch: Context? = null
+
     fun launchBestMatchOrAction(context: Context) {
+        if (!bestMatchReady) {
+            if (!isSearchEmpty.value) pendingLaunch = context
+            return
+        }
         val bestMatch = bestMatch.value
         if (bestMatch is SavableSearchable) {
             bestMatch.launch(context, null)
@@ -207,6 +218,8 @@ class SearchVM : ViewModel(), KoinComponent {
         if (query.isEmpty() && searchQuery.value.isNotEmpty()) {
             filters.value = defaultFilters.value
         }
+        bestMatchReady = false
+        pendingLaunch = null
         searchQuery.value = query
         isSearchEmpty.value = query.isEmpty()
 
@@ -350,17 +363,30 @@ class SearchVM : ViewModel(), KoinComponent {
                         }
 
                         if (launchOnEnter.value) {
-                            bestMatch.value = when {
-                                appResults.isNotEmpty() -> appResults.first()
-                                appShortcutResults.isNotEmpty() -> appShortcutResults.first()
-                                calendarResults.isNotEmpty() -> calendarResults.first()
-                                locationResults.isNotEmpty() -> locationResults.first()
-                                contactResults.isNotEmpty() -> contactResults.first()
-                                articleResults.isNotEmpty() -> articleResults.first()
-                                websiteResults.isNotEmpty() -> websiteResults.first()
-                                fileResults.isNotEmpty() -> fileResults.first()
-                                searchActionResults.isNotEmpty() -> searchActionResults.first()
-                                else -> null
+                            val ready = results.ready
+                            fun <T : Searchable> first(type: SearchResultType, items: List<T>) =
+                                if (type in ready) items.firstOrNull() else null
+
+                            // Wait for the apps of this search. Until then, the list still has
+                            // the results of what was typed before.
+                            if (!filters.apps || SearchResultType.Apps in ready) {
+                                val match = first(SearchResultType.Apps, appResults)
+                                    ?: first(SearchResultType.Shortcuts, appShortcutResults)
+                                    ?: first(SearchResultType.Calendars, calendarResults)
+                                    ?: first(SearchResultType.Locations, locationResults)
+                                    ?: first(SearchResultType.Contacts, contactResults)
+                                    ?: first(SearchResultType.Articles, articleResults)
+                                    ?: first(SearchResultType.Websites, websiteResults)
+                                    ?: first(SearchResultType.Files, fileResults)
+                                    ?: first(SearchResultType.Actions, searchActionResults)
+                                if (match != null) {
+                                    bestMatch.value = match
+                                    bestMatchReady = true
+                                    pendingLaunch?.let {
+                                        pendingLaunch = null
+                                        launchBestMatchOrAction(it)
+                                    }
+                                }
                             }
                         } else {
                             bestMatch.value = null
