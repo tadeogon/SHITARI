@@ -6,7 +6,6 @@ import android.icu.text.DateIntervalFormat
 import android.icu.util.DateInterval
 import android.icu.util.ULocale
 import android.text.Html
-import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
@@ -16,13 +15,21 @@ import androidx.compose.animation.expandIn
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +48,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import de.mm20.launcher2.preferences.TimeFormat
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.ui.R
@@ -303,36 +314,45 @@ fun CalendarItem(
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = modifier
-                        .padding(16.dp)
+                        .heightIn(min = 56.dp)
+                        .height(IntrinsicSize.Min)
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
                 ) {
-                    Icon(
-                        painterResource(
-                            when (calendar.isCompleted) {
-                                true -> R.drawable.check_circle_24px_filled
-                                false -> R.drawable.radio_button_unchecked_24px
-                                null -> R.drawable.circle_24px_filled
-                            }
-                        ),
-                        null,
-                        modifier = Modifier
-                            .padding(end = 16.dp)
-                            .size(20.dp)
-                            .sharedElement(
-                                rememberSharedContentState("color"),
-                                this@AnimatedContent
-                            ),
-                        tint = eventColor
+                    val shared = Modifier.sharedElement(
+                        rememberSharedContentState("color"),
+                        this@AnimatedContent
                     )
-                    Column {
+                    // Un evento ocupa un rato: barra. Una tarea se tilda: círculo.
+                    if (calendar.isCompleted == null) {
+                        Box(
+                            shared
+                                .width(4.dp)
+                                .fillMaxHeight()
+                                .background(eventColor, CircleShape)
+                        )
+                    } else {
+                        Icon(
+                            painterResource(
+                                if (calendar.isCompleted == true) R.drawable.check_circle_24px_filled
+                                else R.drawable.radio_button_unchecked_24px
+                            ),
+                            null,
+                            modifier = shared.size(20.dp),
+                            tint = eventColor
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             modifier = Modifier.sharedBounds(
                                 rememberSharedContentState("label"),
                                 this@AnimatedContent
                             ),
                             text = calendar.labelOverride ?: calendar.label,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             textDecoration = if (calendar.isCompleted == true) {
                                 TextDecoration.LineThrough
                             } else {
@@ -340,19 +360,19 @@ fun CalendarItem(
                             }
                         )
                         Text(
-                            modifier = Modifier
-                                .padding(top = 2.dp)
-                                .sharedBounds(
-                                    rememberSharedContentState("date"),
-                                    this@AnimatedContent
-                                ),
-                            text = calendar.getSummary(context, timeFormat, LocalCalendarSystemIds.current.first()),
-                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.sharedBounds(
+                                rememberSharedContentState("date"),
+                                this@AnimatedContent
+                            ),
+                            text = calendar.getSummary(
+                                context, timeFormat, LocalCalendarSystemIds.current.first()
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-
                 }
             }
         }
@@ -436,7 +456,7 @@ private fun CalendarEvent.getSummary(
 
     val startTime = startTime
     if (isTask || startTime == null) {
-        val isToday = DateUtils.isToday(endTime)
+        val isToday = isToday(endTime)
         if (isToday) {
             if (allDay) {
                 return context.getString(R.string.task_due_today)
@@ -462,7 +482,7 @@ private fun CalendarEvent.getSummary(
     }
 
     val isToday =
-        DateUtils.isToday(startTime) && DateUtils.isToday(endTime)
+        isToday(startTime) && isToday(endTime)
     return if (isToday) {
         if (allDay) {
             context.getString(R.string.calendar_event_allday)
@@ -481,3 +501,6 @@ private fun CalendarEvent.getSummary(
         }
     }
 }
+
+private fun isToday(timestamp: Long): Boolean =
+    Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).toLocalDate() == LocalDate.now()

@@ -152,106 +152,16 @@ fun NotesWidget(
                 onFocusChange = { focused = it },
                 modifier = Modifier
                     .weight(1f)
-                    .padding(16.dp),
+                    .padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 18.dp),
                 placeholder = {
                     Text(
                         stringResource(R.string.notes_widget_placeholder),
                     )
                 }
             )
-            AnimatedVisibility(text.text.isBlank()) {
-                Row(
-                    modifier = Modifier.padding(8.dp),
-                ) {
-                    Tooltip(
-                        tooltipText = stringResource(
-                            if (widget.config.linkedFile == null) R.string.note_widget_link_file
-                            else R.string.note_widget_action_unlink_file
-                        ),
-                    ) {
-                        IconButton(
-                            onClick = {
-                                if (widget.config.linkedFile == null) {
-                                    linkFileLauncher.launch(
-                                        getDefaultNoteFileName(context)
-                                    )
-                                } else {
-                                    viewModel.unlinkFile(context)
-                                }
-                            },
-                        ) {
-                            Icon(
-                                painterResource(
-                                    if (widget.config.linkedFile == null) R.drawable.link_24px
-                                    else R.drawable.link_off_24px,
-                                ),
-                                stringResource(
-                                    if (widget.config.linkedFile == null) R.string.note_widget_link_file
-                                    else R.string.note_widget_action_unlink_file
-                                )
-                            )
-                        }
-                    }
-                    if (isLastWidget == false) {
-                        Tooltip(
-                            tooltipText = stringResource(R.string.notes_widget_action_dismiss)
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    viewModel.dismissNote()
-                                },
-                            ) {
-                                Icon(painterResource(R.drawable.delete_24px), null)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        AnimatedVisibility(text.text.isNotBlank()) {
-            var showMenu by remember { mutableStateOf(false) }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (viewModel.linkedFileSavingState.value == LinkedFileSavingState.Error) {
-                    TextButton(
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        onClick = {
-                            readWriteErrorSheetText =
-                                context.getString(R.string.note_widget_file_write_error_description)
-                        }) {
-                        Icon(
-                            modifier = Modifier
-                                .padding(end = ButtonDefaults.IconSpacing)
-                                .size(ButtonDefaults.IconSize),
-                            painter = painterResource(R.drawable.error_20px),
-                            contentDescription = null,
-                        )
-                        Text(stringResource(R.string.note_widget_file_write_error))
-                    }
-                } else if (viewModel.linkedFileReadError.value) {
-                    TextButton(
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        onClick = {
-                            readWriteErrorSheetText =
-                                context.getString(R.string.note_widget_file_read_error_description)
-                        }) {
-                        Icon(
-                            modifier = Modifier
-                                .padding(end = ButtonDefaults.IconSpacing)
-                                .size(ButtonDefaults.IconSize),
-                            painter = painterResource(R.drawable.error_20px),
-                            contentDescription = null,
-                        )
-                        Text(stringResource(R.string.note_widget_file_read_error))
-                    }
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                Box {
+            AnimatedVisibility(text.text.isNotBlank(), modifier = Modifier.align(Alignment.Top)) {
+                var showMenu by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.padding(top = 6.dp, end = 4.dp)) {
                     Tooltip(
                         tooltipText = stringResource(R.string.action_more_actions)
                     ) {
@@ -368,6 +278,99 @@ fun NotesWidget(
                                 },
                             )
                         }
+                    }
+                }
+            }
+            AnimatedVisibility(text.text.isBlank()) {
+                Row(
+                    modifier = Modifier.padding(8.dp),
+                ) {
+                    Tooltip(
+                        tooltipText = stringResource(
+                            if (widget.config.linkedFile == null) R.string.note_widget_link_file
+                            else R.string.note_widget_action_unlink_file
+                        ),
+                    ) {
+                        IconButton(
+                            onClick = {
+                                if (widget.config.linkedFile == null) {
+                                    linkFileLauncher.launch(
+                                        getDefaultNoteFileName(context)
+                                    )
+                                } else {
+                                    viewModel.unlinkFile(context)
+                                }
+                            },
+                        ) {
+                            Icon(
+                                painterResource(
+                                    if (widget.config.linkedFile == null) R.drawable.link_24px
+                                    else R.drawable.link_off_24px,
+                                ),
+                                stringResource(
+                                    if (widget.config.linkedFile == null) R.string.note_widget_link_file
+                                    else R.string.note_widget_action_unlink_file
+                                )
+                            )
+                        }
+                    }
+                    if (isLastWidget == false) {
+                        Tooltip(
+                            tooltipText = stringResource(R.string.notes_widget_action_dismiss)
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    viewModel.dismissNote()
+                                },
+                            ) {
+                                Icon(painterResource(R.drawable.delete_24px), null)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        val hasFileError = viewModel.linkedFileReadError.value ||
+                viewModel.linkedFileSavingState.value == LinkedFileSavingState.Error
+        AnimatedVisibility(text.text.isNotBlank() && hasFileError) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (viewModel.linkedFileSavingState.value == LinkedFileSavingState.Error) {
+                    TextButton(
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        onClick = {
+                            readWriteErrorSheetText =
+                                context.getString(R.string.note_widget_file_write_error_description)
+                        }) {
+                        Icon(
+                            modifier = Modifier
+                                .padding(end = ButtonDefaults.IconSpacing)
+                                .size(ButtonDefaults.IconSize),
+                            painter = painterResource(R.drawable.error_20px),
+                            contentDescription = null,
+                        )
+                        Text(stringResource(R.string.note_widget_file_write_error))
+                    }
+                } else if (viewModel.linkedFileReadError.value) {
+                    TextButton(
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        onClick = {
+                            readWriteErrorSheetText =
+                                context.getString(R.string.note_widget_file_read_error_description)
+                        }) {
+                        Icon(
+                            modifier = Modifier
+                                .padding(end = ButtonDefaults.IconSpacing)
+                                .size(ButtonDefaults.IconSize),
+                            painter = painterResource(R.drawable.error_20px),
+                            contentDescription = null,
+                        )
+                        Text(stringResource(R.string.note_widget_file_read_error))
                     }
                 }
             }

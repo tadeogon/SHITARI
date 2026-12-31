@@ -1,5 +1,7 @@
 package de.mm20.launcher2.pruebas
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onFirst
@@ -51,6 +53,11 @@ class Capturas : PruebaDePantalla() {
         regla.onRoot().performTouchInput { swipeUp() }
         avanzar(1500)
         capturaClaroYOscuro("widgets")
+        regla.onRoot().performTouchInput {
+            swipe(Offset(centerX, bottom * 0.75f), Offset(centerX, bottom * 0.28f), 400)
+        }
+        avanzar(1500)
+        capturaClaroYOscuro("widgetsMedio")
         regla.onRoot().performTouchInput { swipeUp() }
         avanzar(1500)
         capturaClaroYOscuro("widgets2")
