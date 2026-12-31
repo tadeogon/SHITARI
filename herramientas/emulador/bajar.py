@@ -9,6 +9,9 @@ rid = sys.argv[1] if len(sys.argv) > 1 else str(json.loads(gh(
 d = pathlib.Path("capturas/emulador"); d.mkdir(parents=True, exist_ok=True)
 texto = []
 for j in json.loads(gh(f"{R}/actions/runs/{rid}/jobs"))["jobs"]:
+    texto.append(f"@@ {j['name']}: {j['status']} {j['conclusion'] or ''}")
+    if j["status"] != "completed":
+        continue
     for l in gh(f"{R}/actions/jobs/{j['id']}/logs").decode("utf8", "replace").splitlines():
         l = re.sub(r"^\S+Z ", "", l)
         if l.startswith("@@FOTO "):

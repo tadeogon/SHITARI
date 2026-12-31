@@ -16,46 +16,72 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  probar:
+  compilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: temurin
-          cache: gradle
-      - name: Compilar
-        run: |
+        with: { java-version: '17', distribution: temurin, cache: gradle }
+      - run: |
           chmod +x gradlew
           ./gradlew :app:app:assembleDefaultDebug :app:app:assembleDefaultPersonal --no-daemon
           mkdir -p /tmp/apk
           cp app/app/build/outputs/apk/default/debug/*.apk /tmp/apk/debug.apk
           cp app/app/build/outputs/apk/default/personal/*.apk /tmp/apk/personal.apk
-      - name: Compilar la versión de comparación
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-nuevo, path: /tmp/apk, retention-days: 3 }
+
+  # La versión con la que se compara: se compila una vez y queda guardada.
+  compilar-antes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: guardado
+        uses: actions/cache@v4
+        with:
+          path: /tmp/apk
+          key: antes-${{ hashFiles('herramientas/emulador/comparar-con.txt') }}
+      - uses: actions/setup-java@v4
+        if: steps.guardado.outputs.cache-hit != 'true'
+        with: { java-version: '17', distribution: temurin, cache: gradle }
+      - if: steps.guardado.outputs.cache-hit != 'true'
         run: |
-          BASE=$(cat herramientas/emulador/comparar-con.txt)
-          git worktree add /tmp/base "$BASE"
-          cd /tmp/base && chmod +x gradlew
+          git checkout "$(cat herramientas/emulador/comparar-con.txt)"
+          chmod +x gradlew
           ./gradlew :app:app:assembleDefaultDebug --no-daemon
+          mkdir -p /tmp/apk
           cp app/app/build/outputs/apk/default/debug/*.apk /tmp/apk/antes.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-antes, path: /tmp/apk, retention-days: 3 }
+
+  # Las tres versiones se miden en la misma máquina para que se puedan comparar.
+  fluidez:
+    needs: [compilar, compilar-antes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps: &pasos
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/apk, merge-multiple: true, pattern: 'apk-*' }
       - name: Arrancar el emulador
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          IMG="system-images;android-36;google_apis;x86_64"
-          yes | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
-          echo no | avdmanager create avd -n s25 -k "$IMG" -d pixel_7 --force
-          printf 'hw.ramSize=4096\nhw.cpu.ncore=4\nhw.keyboard=no\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/s25.avd/config.ini
-          nohup emulator -avd s25 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emu.log 2>&1 &
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-          sleep 15
+        run: herramientas/emulador/arrancar.sh
       - name: Probar
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           pip install -q pillow
-          python3 -u herramientas/emulador/probar.py antes=/tmp/apk/antes.apk debug=/tmp/apk/debug.apk personal=/tmp/apk/personal.apk
+          python3 -u herramientas/emulador/probar.py "$GITHUB_JOB"
+
+  recorrido:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps: *pasos
+
+  mono:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps: *pasos

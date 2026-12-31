@@ -15,8 +15,8 @@ if [ "$1" = "--lista" ]; then
 fi
 source herramientas/preparar-nube.sh >/dev/null
 filtros=()
-[ $# -eq 0 ] && set -- '*'
-for n in "$@"; do filtros+=(--tests "de.mm20.launcher2.pruebas.Capturas.$n"); done
+[ $# -eq 0 ] && set -- 'inicio*' widgets cajon busqueda lista 'ajustes*'
+for n in "$@"; do filtros+=(--tests "de.mm20.launcher2.pruebas.*.$n"); done
 registro="$(mktemp)"
 if ! ./gradlew :app:app:testDefaultDebugUnitTest "${filtros[@]}" --console=plain >"$registro" 2>&1; then
     grep -E '^e: |FAILED|error:|What went wrong|Exception' "$registro" | head -40
