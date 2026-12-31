@@ -77,6 +77,20 @@ android {
             )
         }
 
+        // Versión personal para usar todos los días: mismo paquete y misma clave que la debug
+        // (se instala encima, sin perder nada), pero optimizada y bastante más fluida.
+        create("personal") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("nightly", "release")
+            applicationIdSuffix = ".tadeo"
+            signingConfig = signingConfigs.getByName("debug")
+            proguardFiles.clear()
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-personal.pro"
+            )
+        }
+
         flavorDimensions += "variant"
         productFlavors {
             create("default") {
