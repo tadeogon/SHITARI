@@ -99,6 +99,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.search.Application
+import de.mm20.launcher2.search.ResultScore
+import de.mm20.launcher2.search.StringNormalizer
 import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
@@ -231,25 +233,39 @@ fun NiagaraOverlay(
         else -> apps
     }
 
-    val sortedApps by remember(query, sourceApps, drawMode) {
-        derivedStateOf {
-            val collator = Collator.getInstance(Locale.getDefault())
-            val normalizedQuery = query.trim()
-            sourceApps
-                .distinctBy { it.key }
-                .filter {
-                    val label = it.labelOverride ?: it.label
-                    when {
-                        normalizedQuery.isEmpty() -> true
-                        // Al dibujar letras: apps cuyo nombre (o alguna palabra) empieza así
-                        drawMode -> label.split(' ', '-', '_', '.')
-                            .any { word -> word.startsWith(normalizedQuery, ignoreCase = true) }
-                        else -> label.contains(normalizedQuery, ignoreCase = true)
-                    }
+    val normalizer: StringNormalizer = koinInject()
+    val normalizedLabels = remember(sourceApps, normalizer) {
+        sourceApps.associate { it.key to normalizer.normalize(it.labelOverride ?: it.label) }
+    }
+    val sortedApps = remember(query, sourceApps, drawMode, normalizedLabels) {
+        val collator = Collator.getInstance(Locale.getDefault())
+        val byName = compareBy<Application, String>(collator) { it.labelOverride ?: it.label }
+        val text = normalizer.normalize(query.trim())
+        val all = sourceApps.distinctBy { it.key }
+        when {
+            text.isEmpty() -> all.sortedWith(byName)
+            // Al dibujar letras: apps cuyo nombre (o alguna palabra) empieza así.
+            drawMode -> all
+                .filter { app ->
+                    normalizedLabels[app.key].orEmpty()
+                        .split(' ', '-', '_', '.')
+                        .any { it.startsWith(text) }
                 }
+                .sortedWith(byName)
+            // Al escribir: el mismo puntaje que el resto del buscador, la más parecida primero.
+            else -> all
+                .map { app ->
+                    app to ResultScore.from(
+                        query = text,
+                        primaryFields = listOf(normalizedLabels[app.key].orEmpty()),
+                    )
+                }
+                .filter { (_, score) -> score.score >= ResultScore.MatchThreshold }
                 .sortedWith(
-                    compareBy(collator) { it.labelOverride ?: it.label }
+                    compareByDescending<Pair<Application, ResultScore>> { it.second }
+                        .thenComparing({ it.first }, byName)
                 )
+                .map { it.first }
         }
     }
 
@@ -277,10 +293,16 @@ fun NiagaraOverlay(
         frequentKeys.mapNotNull { byKey[it] }
     }
 
-    val rows = remember(sections, query) {
-        sections.flatMap { section ->
-            section.apps.mapIndexed { i, app ->
-                DrawerRow(app, section.letter, initial = i == 0 && query.isBlank())
+    val rows = remember(sections, sortedApps, query) {
+        if (query.isBlank()) {
+            sections.flatMap { section ->
+                section.apps.mapIndexed { i, app ->
+                    DrawerRow(app, section.letter, initial = i == 0)
+                }
+            }
+        } else {
+            sortedApps.map {
+                DrawerRow(it, sectionLetter(it.labelOverride ?: it.label), initial = false)
             }
         }
     }
