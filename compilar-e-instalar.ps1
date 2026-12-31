@@ -19,6 +19,9 @@ $paquete = 'de.mm20.launcher2.tadeo'
 $apk = 'app\app\build\outputs\apk\default\debug\app-default-debug.apk'
 
 if (-not $SoloInstalar) {
+    # Numero de version por fecha y hora (UTC), igual que en GitHub, para que el celu
+    # siempre tome el APK mas nuevo como actualizacion (venga de la PC o de GitHub).
+    $env:VERSION_CODE_OVERRIDE = (Get-Date).ToUniversalTime().ToString('yyyyMMddHH')
     Write-Host '==> Compilando (puede tardar unos minutos)...' -ForegroundColor Cyan
     & .\gradlew.bat :app:app:assembleDefaultDebug --console=plain
     if ($LASTEXITCODE -ne 0) { throw 'La compilacion fallo. Revisa los mensajes de arriba.' }
