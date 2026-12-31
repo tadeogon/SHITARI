@@ -110,6 +110,7 @@ import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.base.LocalTime
 import de.mm20.launcher2.ui.locals.LocalTimeFormat
 import de.mm20.launcher2.ui.theme.launcherSurface
+import de.mm20.launcher2.ui.utils.isTwentyFourHours
 import java.text.Collator
 import java.text.Normalizer
 import java.time.Instant
