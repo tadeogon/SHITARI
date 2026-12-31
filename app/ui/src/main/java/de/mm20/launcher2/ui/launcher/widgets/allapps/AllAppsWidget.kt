@@ -13,10 +13,13 @@ import de.mm20.launcher2.widgets.AllAppsWidget
 @Composable
 fun AllAppsWidget(widget: AllAppsWidget) {
     val viewModel: AllAppsWidgetVM = viewModel(key = "all-apps-widget-${widget.id}")
-    val apps by viewModel.apps.collectAsState(emptyList())
+    val apps by viewModel.apps.collectAsState()
 
     SearchResultGrid(
         items = apps,
         modifier = Modifier.padding(vertical = 4.dp),
+        // Clave fija: sin esto, cada cambio en la lista de apps hace un fundido
+        // con dos copias completas de la grilla.
+        transitionKey = "all-apps",
     )
 }

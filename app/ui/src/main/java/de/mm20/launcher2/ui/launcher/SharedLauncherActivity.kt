@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -75,6 +76,7 @@ import de.mm20.launcher2.ui.launcher.scaffold.components.LauncherSettingsCompone
 import de.mm20.launcher2.ui.launcher.scaffold.components.NotificationsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.PowerMenuComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.QuickSettingsComponent
+import de.mm20.launcher2.ui.launcher.scaffold.components.QuickActionComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.RecentsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.ScreenOffComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.SearchComponent
@@ -366,6 +368,30 @@ abstract class SharedLauncherActivity(
                                                 animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
                                             )
 
+                                            is GestureAction.Flashlight -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.Flashlight,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
+                                            )
+
+                                            is GestureAction.Camera -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.Camera,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
+                                            )
+
+                                            is GestureAction.MediaPlayPause -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.MediaPlayPause,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
+                                            )
+
                                             is GestureAction.LauncherSettings -> ScaffoldGesture(
                                                 component = LauncherSettingsComponent(this@SharedLauncherActivity),
                                                 animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
@@ -442,6 +468,10 @@ abstract class SharedLauncherActivity(
                                 showNiagara = true
                             }
                             val niagaraStyle = appDrawerStyle == AppDrawerStyle.Niagara
+                            val niagaraVisibility = remember { MutableTransitionState(showNiagara) }
+                            androidx.compose.runtime.SideEffect {
+                                niagaraVisibility.targetState = showNiagara
+                            }
 
                             LauncherScaffold(
                                 config = config,
@@ -449,6 +479,9 @@ abstract class SharedLauncherActivity(
                                     { openNiagara(NiagaraTrigger.Handle) }
                                 } else null,
                                 onSearchRequested = if (niagaraStyle) openNiagara else null,
+                                // While the Niagara overlay fully covers the screen, the
+                                // home screen below is not drawn (saves GPU work).
+                                isCovered = { niagaraVisibility.isIdle && niagaraVisibility.currentState },
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .graphicsLayer {
@@ -461,7 +494,7 @@ abstract class SharedLauncherActivity(
                             )
 
                             AnimatedVisibility(
-                                visible = showNiagara,
+                                visibleState = niagaraVisibility,
                                 enter = when (niagaraTrigger) {
                                     NiagaraTrigger.Handle ->
                                         slideInHorizontally(initialOffsetX = { it }) + fadeIn()
@@ -483,6 +516,7 @@ abstract class SharedLauncherActivity(
                                 NiagaraOverlay(
                                     onClose = { showNiagara = false },
                                     modifier = Modifier.fillMaxSize(),
+                                    autoFocusSearch = niagaraTrigger == NiagaraTrigger.SearchBar,
                                 )
                             }
 

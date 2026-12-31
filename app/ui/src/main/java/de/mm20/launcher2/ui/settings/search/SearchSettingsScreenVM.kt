@@ -65,6 +65,27 @@ class SearchSettingsScreenVM : ViewModel(), KoinComponent {
         searchUiSettings.setAppDrawerStyle(style)
     }
 
+    val niagaraAlphabetLeft = searchUiSettings.niagaraAlphabetLeft
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
+
+    fun setNiagaraAlphabetLeft(left: Boolean) {
+        searchUiSettings.setNiagaraAlphabetLeft(left)
+    }
+
+    val niagaraLetterPreview = searchUiSettings.niagaraLetterPreview
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), true)
+
+    fun setNiagaraLetterPreview(enabled: Boolean) {
+        searchUiSettings.setNiagaraLetterPreview(enabled)
+    }
+
+    val niagaraFrequentApps = searchUiSettings.niagaraFrequentApps
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), true)
+
+    fun setNiagaraFrequentApps(enabled: Boolean) {
+        searchUiSettings.setNiagaraFrequentApps(enabled)
+    }
+
     val appDrawerGrouping = searchUiSettings.appDrawerGrouping
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 

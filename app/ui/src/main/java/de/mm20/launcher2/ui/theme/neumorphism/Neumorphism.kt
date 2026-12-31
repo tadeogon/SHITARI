@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,24 +50,29 @@ fun Modifier.neumorphicSurface(
     val colors = LocalNeumorphism.current
     val shadow = if (pressed) colors.pressedShadow else colors.shadow
     val lift = if (pressed) elevation / 2 else elevation
+    val brush = remember(color) {
+        Brush.linearGradient(
+            colors = listOf(
+                lerp(color, Color.White, 0.06f).copy(alpha = color.alpha),
+                color,
+            ),
+        )
+    }
 
-    return this
-        .shadow(
+    // A shadow under a see-through surface shows through it as a dark smudge and
+    // costs GPU time on every card, so only opaque surfaces get one.
+    val withShadow = if (color.alpha >= 0.99f && lift > 0.dp) {
+        this.shadow(
             elevation = lift,
             shape = shape,
             clip = false,
             ambientColor = shadow,
             spotColor = shadow,
         )
-        .background(
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    lerp(color, Color.White, 0.06f).copy(alpha = color.alpha),
-                    color,
-                ),
-            ),
-            shape = shape,
-        )
+    } else this
+
+    return withShadow
+        .background(brush = brush, shape = shape)
         .clip(shape)
 }
 
