@@ -1,11 +1,16 @@
 package de.mm20.launcher2.pruebas
 
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.onNodeWithText
+import android.content.pm.LauncherApps
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.swipe
+import de.mm20.launcher2.ui.R
+import org.robolectric.Shadows.shadowOf
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onFirst
@@ -99,27 +104,38 @@ class Capturas : PruebaDePantalla() {
         capturaClaroYOscuro("lista")
     }
 
+    /** Lo que se abre al mantener apretado: menú de una app, personalizarla y editar favoritos. */
+    @Test
+    fun menus() {
+        // Robolectric no sabe buscar los accesos directos de una app
+        shadowOf(app.getSystemService(LauncherApps::class.java)).setHasShortcutHostPermission(false)
+        abrirInicio()
+        regla.onRoot().performTouchInput { swipeDown() }
+        avanzar(1500)
+        regla.onNodeWithText("Fortnite").performTouchInput { longClick() }
+        avanzar(1500)
+        capturaClaroYOscuro("menuDeApp")
+        regla.onAllNodesWithContentDescription(app.getString(R.string.action_more_actions)).onLast().performClick()
+        avanzar(800)
+        regla.onNodeWithText(app.getString(R.string.menu_customize)).performClick()
+        avanzar(2000)
+        capturaClaroYOscuro("personalizarApp")
+    }
+
+    @Test
+    fun editarFavoritos() {
+        abrirInicio()
+        regla.onRoot().performTouchInput { swipeDown() }
+        avanzar(1500)
+        regla.onAllNodesWithContentDescription(app.getString(R.string.menu_item_edit_favs)).onFirst().performClick()
+        avanzar(2000)
+        capturaClaroYOscuro("editarFavoritos")
+    }
+
     @Test
     fun ajustes() {
         abrirAjustes()
         capturaClaroYOscuro("ajustes")
-    }
-}
-
-/**
- * Todas las pantallas de Ajustes, una por una. Son casi cien capturas: van repartidas en cuatro
- * clases para que Gradle las saque de a dos a la vez.
- */
-@OptIn(ExperimentalTestApi::class)
-abstract class AjustesTodos(private val oscuro: Boolean, private val parte: Int) : PruebaDePantalla() {
-    @Test
-    fun ajustesTodos() {
-        abrirAjustes()
-        modo(oscuro)
-        rutasDeAjustes.toList().filterIndexed { i, _ -> i % 2 == parte }.forEach { (nombre, ruta) ->
-            irA(ruta)
-            captura("ajustes-$nombre-${if (oscuro) "oscuro" else "claro"}")
-        }
     }
 
     /** Hoja para editar el reloj, desde Ajustes > Pantalla de inicio. */
@@ -146,6 +162,23 @@ abstract class AjustesTodos(private val oscuro: Boolean, private val parte: Int)
             }
             avanzar(1200)
             captura("ajustesEstilos$i")
+        }
+    }
+}
+
+/**
+ * Todas las pantallas de Ajustes, una por una. Son casi cien capturas: van repartidas en cuatro
+ * clases para que Gradle las saque de a dos a la vez.
+ */
+@OptIn(ExperimentalTestApi::class)
+abstract class AjustesTodos(private val oscuro: Boolean, private val parte: Int) : PruebaDePantalla() {
+    @Test
+    fun ajustesTodos() {
+        abrirAjustes()
+        modo(oscuro)
+        rutasDeAjustes.toList().filterIndexed { i, _ -> i % 2 == parte }.forEach { (nombre, ruta) ->
+            irA(ruta)
+            captura("ajustes-$nombre-${if (oscuro) "oscuro" else "claro"}")
         }
     }
 }

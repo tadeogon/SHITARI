@@ -165,9 +165,9 @@
     <string name="file_type_drawing">Dibujo</string>
     <string name="file_type_form">Formulario</string>
     <string name="websearch_dialog_url_error">Falta el marcador de posición \'${1}\' en esta URL</string>
-    <string name="edit_favorites_dialog_unpinned">No anclado – se usa con frecuencia</string>
-    <string name="edit_favorites_dialog_pinned_sorted">Anclado – ordenado manualmente</string>
-    <string name="edit_favorites_dialog_pinned_unsorted">Anclado – ordenado automáticamente</string>
+    <string name="edit_favorites_dialog_unpinned">Sin fijar – se usa con frecuencia</string>
+    <string name="edit_favorites_dialog_pinned_sorted">Fijado, ordenado a mano</string>
+    <string name="edit_favorites_dialog_pinned_unsorted">Fijado, ordenado por uso</string>
     <string name="nextcloud_server_invalid_url">Esta URL no apunta a una instalación válida de Nextcloud</string>
     <string name="owncloud_server_invalid_url">Esta URL no apunta a una instalación válida de Owncloud</string>
     <string name="owncloud_login_2fa_hint">Si tiene habilitada la autenticación de dos factores, debe usar una contraseña de aplicación aquí.</string>
@@ -208,7 +208,7 @@
     <string name="search_action_app">Aplicación</string>
     <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Iniciar sesión en Owncloud</string>
-    <string name="preference_owncloud_signin_summary">Inicia sesión para buscar en tu servidor de Owncloud</string>
+    <string name="preference_owncloud_signin_summary">Iniciá sesión para buscar en tu servidor de Owncloud</string>
     <string name="preference_about_fdroid">Repositorio de F-Droid</string>
     <string name="preference_enforce_icon_shape">Forzar forma</string>
     <string name="preference_themed_icons_summary">Iconos con esquema de color de la aplicación</string>
@@ -321,15 +321,15 @@
     <string name="search_action_event">Programar evento</string>
     <string name="create_search_action_type_app">Buscar en aplicación</string>
     <string name="create_search_action_type_intent">Intent personalizado</string>
-    <string name="create_search_action_pick_app">Elige una aplicación para buscar:</string>
-    <string name="create_search_action_website_url">Introduce la dirección de la página web:</string>
+    <string name="create_search_action_pick_app">Elegí una aplicación para buscar:</string>
+    <string name="create_search_action_website_url">Escribí la dirección de la página web:</string>
     <string name="create_search_action_website_invalid_url">La página introducida no se puede importar automáticamente como una búsqueda web. Puedes intentar introducir otra página web o introducir los datos necesarios en el siguiente paso</string>
-    <string name="search_action_websearch_url_hint">La plantilla de URL que se usa para construir la búsqueda web. Usa ‘${1}’ en el sitio del término de búsqueda que se vaya a introducir</string>
+    <string name="search_action_websearch_url_hint">La plantilla de URL que se usa para construir la búsqueda web. Usá ‘${1}’ en el lugar donde va lo que se busca</string>
     <string name="more_information">Información adicional</string>
     <string name="tag_exists_error">Ya existe una etiqueta con este nombre</string>
     <string name="tag_exists_message">Ya existe una etiqueta con este nombre. Si continuas, se combinarán las dos etiquetas</string>
     <string name="tag_no_items_message">No hay ningún elemento asociado a esta etiqueta. Si continuas, se eliminará la etiqueta</string>
-    <string name="tag_select_items">Selecciona elementos</string>
+    <string name="tag_select_items">Elegí elementos</string>
     <string name="tag_name">Nombre de etiqueta</string>
     <plurals name="tag_selected_items">
         <item quantity="one">%1$d elemento seleccionado</item>
@@ -340,7 +340,7 @@
     <string name="preference_search_bar_auto_focus_summary">Mostrar el teclado automáticamente al abrir la lista de aplicaciones</string>
     <string name="preference_hidden_items_summary">Administrar aplicaciones y resultados de búsqueda excluidos</string>
     <string name="preference_nextcloud">NextCloud</string>
-    <string name="preference_nextcloud_signin_summary">Inicia sesión para buscar en tu servidor de NextCloud</string>
+    <string name="preference_nextcloud_signin_summary">Iniciá sesión para buscar en tu servidor de NextCloud</string>
     <string name="no_account_owncloud">Aún no has vinculado ninguna cuenta de Owncloud</string>
     <string name="preference_about_license">Esta aplicación es software libre.</string>
     <string name="preference_screen_debug_summary">Herramientas de solución de problemas</string>
@@ -366,7 +366,7 @@
     <string name="gesture_action_quick_settings">Ajustes rápidos</string>
     <string name="gesture_action_power_menu">Menú de apagado</string>
     <string name="gesture_action_recents">Aplicaciones recientes</string>
-    <string name="create_search_action_type">¿Qué tipo de acción quieres crear?</string>
+    <string name="create_search_action_type">¿Qué tipo de acción querés crear?</string>
     <string name="gesture_failed_message">Has realizado el gesto \"%1$s\". Este gesto esta configurado actualmente para realizar la acción \"%2$s\". Sin embargo, la acción no se ha podido realizar por la siguiente razón:</string>
     <string name="missing_permission_accessibility_gesture_failed">El servicio de accesibilidad del lanzador debe activarse para realizar esta acción.</string>
     <string name="missing_permission_accessibility_gesture_settings">Esta acción requiere que el servicio de accesibilidad del lanzador esté activado.</string>
@@ -414,13 +414,13 @@
     <string name="preference_icon_shape_teardrop">Lágrima</string>
     <string name="edit_favorites_dialog_new_tag">Crear etiqueta</string>
     <string name="menu_remove">Eliminar</string>
-    <string name="edit_favorites_dialog_tag_section_empty">Las etiquetas ancladas aparecerán aquí</string>
+    <string name="edit_favorites_dialog_tag_section_empty">Las etiquetas fijadas aparecerán aquí</string>
     <string name="alert_delete_shortcut">El acceso directo %1$s será eliminado permanentemente. ¿Continuar\?</string>
     <string name="missing_permission_appshortcuts_search_settings">%1$s debe ser definida como app de inicio predeterminada para buscar accesos directos</string>
     <string name="disclaimer_currency_converter">Tipos de cambio publicados una vez al día por el Banco Central Europeo. Toda la información se proporciona \"tal cual\", sin ningún tipo de garantía. No se asume ninguna responsabilidad por esta información.
 \n
 \nÚltima actualización: %1$s</string>
-    <string name="edit_favorites_dialog_empty_section">Arrastra elementos aquí</string>
+    <string name="edit_favorites_dialog_empty_section">Arrastrá elementos aquí</string>
     <string name="weather_condition_lightsnowshowers">Chubascos ligeros de nieve</string>
     <string name="weather_condition_lightssleetshowersandthunder">Chubascos ligeros de aguanieve y truenos</string>
     <string name="weather_condition_sleetshowersandthunder">Chubascos de aguanieve y truenos</string>
@@ -480,7 +480,7 @@
     <string name="notes_widget_action_dismiss">Eliminar</string>
     <string name="notes_widget_dismissed">Nota eliminada</string>
     <string name="widget_name_unknown">Desconocido</string>
-    <string name="widget_config_calendar_missing_calendars_hint">¿No encuentras tus calendarios\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">¿No encontrás tus calendarios\?</string>
     <string name="widget_config_weather_compact">Modo compacto</string>
     <string name="preference_debug_reinstall_iconpacks">Reinstalar paquete de iconos</string>
     <string name="preference_debug_reinstall_iconpacks_summary">Limpiar y reiniciar la caché del paquete de iconos</string>
@@ -504,7 +504,7 @@
     <string name="preference_hidden_items_reveal_button_summary">Mostrar un botón para revelar los resultados de búsqueda excluidos</string>
     <string name="widget_config_calendar_no_calendars">Calendarios no encontrados</string>
     <string name="app_widget_loading_failed">El widget de la aplicación ha fallado en cargar</string>
-    <string name="note_widget_conflict_description">El archivo vinculado no está vacío y su contenido no coincide con la última versión guardada de esta nota. ¿Qué versión deseas conservar?</string>
+    <string name="note_widget_conflict_description">El archivo vinculado no está vacío y su contenido no coincide con la última versión guardada de esta nota. ¿Qué versión querés conservar?</string>
     <string name="note_widget_file_read_error_description">No se ha podido leer el archivo vinculado. Se ha restaurado una copia desde el almacenamiento interno del lanzador. Si editas la nota, posiblemente se sobrescribirá el archivo vinculado</string>
     <string name="widget_config_appwidget_borderless">Sin bordes</string>
     <string name="preference_screen_homescreen">Pantalla de inicio</string>
@@ -530,8 +530,8 @@
     <string name="preference_clock_widget_alignment">Alineación</string>
     <string name="preference_restore_default">Restaurar predeterminado</string>
     <string name="search_action_websearch">Búsqueda web</string>
-    <string name="confirmation_delete_color_scheme">¿Realmente deseas eliminar el esquema de colores %1$s?</string>
-    <string name="import_theme_error">El archivo seleccionado no pudo ser leído. Asegúrate de que has seleccionado un archivo de tema válido (*.kvtheme), y que el archivo no esté dañado.</string>
+    <string name="confirmation_delete_color_scheme">¿Seguro que querés eliminar el esquema de colores %1$s?</string>
+    <string name="import_theme_error">El archivo seleccionado no pudo ser leído. Fijate de haber elegido un archivo de tema válido (*.kvtheme), y que el archivo no esté dañado.</string>
     <string name="preference_clock_widget_alignment_bottom">Inferior</string>
     <string name="preference_plugin_badges">Insignias de plugin</string>
     <string name="preference_plugin_badges_summary">Indica con qué plugin se creó un resultado de búsqueda</string>
@@ -693,12 +693,12 @@
     <string name="preference_clock_widget_time_format">Formato de hora</string>
     <string name="preference_clock_widget_time_format_24h">24 horas</string>
     <string name="preference_search_supportedunits">Unidades soportadas</string>
-    <string name="preference_contacts_call_on_tap">Toca para llamar</string>
+    <string name="preference_contacts_call_on_tap">Tocá para llamar</string>
     <string name="widget_removed">Widget eliminado</string>
     <string name="preference_launch_tasks_app">Abrir aplicación Tasks</string>
     <string name="action_done">Hecho</string>
     <string name="missing_permission_call_contacts_settings">Se requiere el permiso de teléfono para marcar</string>
-    <string name="preference_breezyweather_integration_instructions">Para usar Breezy Weather como un proveedor de clima:\n\n1. Abre Breezy Weather &gt; Configuración &gt; Complementos y fondos de pantalla animados &gt; Enviar los datos meteorológicos a GadgetBridge &gt; Habilita %1$s\n\n2. En %1$s, selecciona Breezy Weather como proveedor de clima</string>
+    <string name="preference_breezyweather_integration_instructions">Para usar Breezy Weather como un proveedor de clima:\n\n1. Abrí Breezy Weather &gt; Configuración &gt; Complementos y fondos de pantalla animados &gt; Enviar los datos meteorológicos a GadgetBridge &gt; Activá %1$s\n\n2. En %1$s, elegí Breezy Weather como proveedor de clima</string>
     <plurals name="app_info_notifications">
         <item quantity="one">%1$s notificación</item>
         <item quantity="many">%1$s notificaciones</item>
@@ -767,8 +767,8 @@
     <string name="poi_category_shopping">Compras</string>
     <string name="poi_category_place_of_worship">Lugar de culto</string>
     <string name="poi_category_concert_hall">Sala de conciertos</string>
-    <string name="item_visibility_calendar_default">Widget de calendario y resultados de búsqueda</string>
-    <string name="item_visibility_search_only">Resultados de búsqueda</string>
+    <string name="item_visibility_calendar_default">Calendario y buscador</string>
+    <string name="item_visibility_search_only">Solo en el buscador</string>
     <string name="item_visibility_hidden">No mostrar</string>
     <plurals name="contact_phone_numbers">
         <item quantity="one">%1$s número de teléfono</item>
@@ -776,7 +776,7 @@
         <item quantity="other">%1$s números de teléfono</item>
     </plurals>
     <string name="profile_work_profile_state_locked">Las aplicaciones de trabajo están pausadas</string>
-    <string name="hint_drag_and_drop_reorder">Mantén presionado y arrastra los elementos para reorganizarlos</string>
+    <string name="hint_drag_and_drop_reorder">Mantené apretado y arrastrá los elementos para reorganizarlos</string>
     <string name="apps_profile_private">Espacio privado</string>
     <string name="poi_category_ramen_restaurant">Restaurante de ramen</string>
     <string name="weather_forecast_precipitation">Precipitación</string>
@@ -800,7 +800,7 @@
     <string name="poi_category_car_rental">Renta de autos</string>
     <string name="poi_category_golf">Campo de golf</string>
     <string name="customize_item_tags">Etiquetas</string>
-    <string name="item_visibility_app_default">Aplicaciones y resultados de búsqueda</string>
+    <string name="item_visibility_app_default">Cajón de apps y buscador</string>
     <string name="contact_info_home">Casa</string>
     <string name="poi_category_handball">Cancha de balonmano</string>
     <string name="poi_category_townhall">Ayuntamiento</string>
@@ -854,13 +854,13 @@
     <string name="theme_import_title">Importar tema</string>
     <string name="theme_bundle_author">Autor</string>
     <string name="preference_screen_typography">Tipografía</string>
-    <string name="confirmation_delete_typography_scheme">¿Realmente deseas eliminar el esquema de tipografía %1$s?</string>
+    <string name="confirmation_delete_typography_scheme">¿Seguro que querés eliminar el esquema de tipografía %1$s?</string>
     <string name="theme_export_title">Exportar tema</string>
     <string name="theme_bundle_name">Nombre</string>
     <string name="preference_clock_widget_monospaced">Dígitos monoespaciados</string>
-    <string name="confirmation_delete_transparencies_scheme">¿Realmente deseas eliminar el esquema de transparencia %1$s?</string>
+    <string name="confirmation_delete_transparencies_scheme">¿Seguro que querés eliminar el esquema de transparencia %1$s?</string>
     <string name="preference_clockwidget_dock_rows">Filas de barra de inicio</string>
-    <string name="confirmation_delete_shapes_scheme">¿Realmente deseas eliminar el esquema de forma %1$s?</string>
+    <string name="confirmation_delete_shapes_scheme">¿Seguro que querés eliminar el esquema de forma %1$s?</string>
     <string name="preference_typography_fonts">Estilos de fuente</string>
     <string name="font_category_device_default">Predeterminado del dispositivo</string>
     <string name="font_name_device_headline">Fuente predeterminada para títulos</string>
@@ -914,7 +914,7 @@
     <string name="preference_clockwidget_battery_part_show">Mostrar cuando está baja o cargando</string>
     <string name="preference_clockwidget_battery_part_hide">Apagado</string>
     <string name="preference_category_feed_provider">Proveedor de feeds</string>
-    <string name="preference_feed_enable_summary">Desliza hacia la derecha en la pantalla de inicio para abrir el feed</string>
+    <string name="preference_feed_enable_summary">Deslizá hacia la derecha en la pantalla de inicio para abrir el feed</string>
     <string name="create_search_action_title">Nueva acción rápida</string>
     <string name="edit_search_action_title">Editar acción rápida</string>
     <string name="tag_name_empty_error">El nombre no puede estar vacío</string>
@@ -924,7 +924,7 @@
     <string name="gesture_action_widgets_new">Nueva página de widget</string>
     <string name="gesture_action_widgets_empty">Vacío</string>
     <string name="gesture_action_widgets_indexed">Widgets (%1$d)</string>
-    <string name="gesture_action_launch_select_app">Selecciona aplicación o acceso directo</string>
+    <string name="gesture_action_launch_select_app">Elegí una aplicación o acceso directo</string>
     <string name="add_font_style">Añadir estilo de fuente</string>
     <string name="remove_font_style">Eliminar este estilo de fuente</string>
     <string name="preference_calendar_system">Calendario del sistema</string>

@@ -118,11 +118,6 @@ import de.mm20.launcher2.ui.launcher.search.SearchVM
 import de.mm20.launcher2.ui.launcher.search.filters.KeyboardFilterBar
 import de.mm20.launcher2.ui.launcher.searchbar.LauncherSearchBar
 import de.mm20.launcher2.ui.theme.transparency.transparency
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
@@ -1082,7 +1077,6 @@ internal fun LauncherScaffold(
     val filterBarItems by searchVM.filterBarItems.collectAsState(emptyList())
     val launchOnEnter by searchVM.launchOnEnter.collectAsState(false)
 
-    val hazeState = rememberHazeState()
 
     BoxWithConstraints(
         modifier = modifier.drawWithContent {
@@ -1349,7 +1343,6 @@ internal fun LauncherScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState)
                 .nestedScroll(nestedScrollConnection)
                 .draggable2D(
                     state = rememberDraggable2DState {
@@ -1572,20 +1565,16 @@ internal fun LauncherScaffold(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
         ) {
+            // Se desvanece en vez de cortar: el contenido se pierde debajo de la barra.
+            val page = MaterialTheme.colorScheme.surfaceContainer
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeBlur(
-                        input = HazeInput.Backdrop(hazeState),
-                        style = HazeBlurStyle {
-                            blurEnabled(isAtLeastApiLevel(33))
-                            blurRadius(4.dp)
-                        }
-                    )
                     .background(
-                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = MaterialTheme.transparency.background),
+                        Brush.verticalGradient(0f to page, 0.55f to page.copy(alpha = 0.92f), 1f to page.copy(alpha = 0f))
                     )
                     .statusBarsPadding()
+                    .padding(bottom = 14.dp)
             )
         }
         AnimatedVisibility(
@@ -1596,17 +1585,13 @@ internal fun LauncherScaffold(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
         ) {
+            // Se desvanece en vez de cortar: el contenido se pierde debajo de la barra.
+            val page = MaterialTheme.colorScheme.surfaceContainer
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeBlur(
-                        input = HazeInput.Backdrop(hazeState),
-                        style = HazeBlurStyle {
-                            blurRadius(4.dp)
-                        }
-                    )
                     .background(
-                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = MaterialTheme.transparency.background)
+                        Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.6f to page.copy(alpha = 0.85f), 1f to page)
                     )
                     .navigationBarsPadding()
             )
