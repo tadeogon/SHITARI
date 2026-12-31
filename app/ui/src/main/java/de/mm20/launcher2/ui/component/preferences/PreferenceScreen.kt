@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.component.preferences
 
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.LocalActivity
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
@@ -159,7 +162,12 @@ private fun PreferenceScreenTopBar(
     val activity = LocalActivity.current
 
     MediumFlexibleTopAppBar(
-        title = title,
+        // Grande, el título se alinea con los de cada grupo; chico, va pegado a la flecha.
+        title = {
+            Box(Modifier.offset {
+                IntOffset((TitleInset * (1f - scrollBehavior.state.collapsedFraction)).roundToPx(), 0)
+            }) { title() }
+        },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.page,
             scrolledContainerColor = MaterialTheme.colorScheme.page,
@@ -203,3 +211,5 @@ private fun PreferenceScreenTopBar(
         scrollBehavior = scrollBehavior,
     )
 }
+
+private val TitleInset = 14.dp

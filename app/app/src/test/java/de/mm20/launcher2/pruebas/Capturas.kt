@@ -1,5 +1,9 @@
 package de.mm20.launcher2.pruebas
 
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -111,6 +115,33 @@ class Capturas : PruebaDePantalla() {
                 irA(ruta)
                 captura("ajustes-$nombre-${if (oscuro) "oscuro" else "claro"}")
             }
+        }
+    }
+
+    /** Hoja para editar el reloj, desde Ajustes > Pantalla de inicio. */
+    @Test
+    fun editorReloj() {
+        abrirAjustes()
+        irA(rutasDeAjustes.getValue("homescreen"))
+        regla.onNodeWithText("Reloj").performClick()
+        avanzar(1500)
+        capturaClaroYOscuro("editorReloj")
+        regla.onAllNodes(isRoot()).onLast().performTouchInput { swipeUp() }
+        avanzar(1500)
+        capturaClaroYOscuro("editorReloj2")
+    }
+
+    /** Los estilos de la portada de Ajustes, corriendo la fila. */
+    @Test
+    fun ajustesEstilos() {
+        abrirAjustes()
+        for (i in 1..2) {
+            regla.onRoot().performTouchInput {
+                val y = height * 0.3f
+                swipe(Offset(right * 0.95f, y), Offset(right * 0.05f, y), 500)
+            }
+            avanzar(1200)
+            captura("ajustesEstilos$i")
         }
     }
 }

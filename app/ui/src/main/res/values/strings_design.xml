@@ -53,4 +53,16 @@
     <string name="widget_config_music_cover_color">Card in the colour of the cover</string>
     <string name="preference_best_match">Best match on top</string>
     <string name="preference_best_match_summary">Shows the first app large, with its shortcuts</string>
+    <string name="look_mine">As it was</string>
+    <string name="look_ink">Ink</string>
+    <string name="look_poster">Poster</string>
+    <string name="look_lapacho">Lapacho</string>
+    <string name="look_sigh">Whisper</string>
+    <string name="look_newspaper">Newspaper</string>
+    <string name="look_outline">Outline</string>
+    <string name="look_small">Small</string>
+    <string name="clock_studio_fit">Fit to width</string>
+    <string name="clock_studio_fit_summary">The time stretches to fill the whole screen width</string>
+    <string name="clock_studio_poster">Large date</string>
+    <string name="clock_studio_poster_summary">The date also fills the width, below the time</string>
 </resources>

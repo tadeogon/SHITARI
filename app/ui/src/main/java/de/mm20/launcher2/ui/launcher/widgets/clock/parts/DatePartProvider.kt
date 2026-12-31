@@ -153,7 +153,7 @@ class DatePartProvider : PartProvider {
 }
 
 /** "jueves, 31 de diciembre" queda "Jueves 31 de diciembre": va suelto, como título. */
-private fun String.asDateLine(locale: Locale): String {
+internal fun String.asDateLine(locale: Locale): String {
     val text = if (locale.language == "es") replaceFirst(", ", " ") else this
     return text.replaceFirstChar { it.titlecase(locale) }
 }

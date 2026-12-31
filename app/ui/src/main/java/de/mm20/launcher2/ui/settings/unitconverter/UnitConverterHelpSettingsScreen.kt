@@ -60,7 +60,7 @@ fun UnitConverterHelpSettingsScreen() {
                                 .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.extraSmall),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(unit.symbol, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text(unit.symbol, modifier = Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         }
                     },
                 )

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher
 
+import de.mm20.launcher2.ui.modifier.wallpaperVeil
 import android.app.WallpaperManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -486,6 +487,9 @@ abstract class SharedLauncherActivity(
                                 isCovered = { niagaraVisibility.isIdle && niagaraVisibility.currentState },
                                 modifier = Modifier
                                     .fillMaxSize()
+                                    .wallpaperVeil(
+                                        if (dimBackground) 0f else wallpaperColors.veilStrength
+                                    )
                                     .graphicsLayer {
                                         scaleX =
                                             0.85f + enterTransitionProgress.value * 0.0015f

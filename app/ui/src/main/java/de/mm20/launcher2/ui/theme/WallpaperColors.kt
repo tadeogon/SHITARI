@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.theme
 
+import androidx.compose.ui.graphics.luminance
 import android.app.WallpaperManager
 import android.os.Build
 import android.os.Handler
@@ -26,6 +27,11 @@ data class WallpaperColors(
 ) {
     val supportsDarkText: Boolean
         get() = hints and android.app.WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0
+
+    /** Cuánto hay que oscurecer el fondo para que el texto blanco se lea, de 0 a 1. */
+    val veilStrength: Float
+        get() = if (supportsDarkText) 0f
+        else ((primary.luminance() - 0.15f) / 0.4f).coerceIn(0f, 1f)
 
     companion object {
         @RequiresApi(Build.VERSION_CODES.O_MR1)

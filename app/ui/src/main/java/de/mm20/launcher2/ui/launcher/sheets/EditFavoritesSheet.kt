@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.sheets
 
+import de.mm20.launcher2.ui.component.SheetGroup
 import android.app.Activity
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.searchactions
 
+import de.mm20.launcher2.ui.component.SheetGroup
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts

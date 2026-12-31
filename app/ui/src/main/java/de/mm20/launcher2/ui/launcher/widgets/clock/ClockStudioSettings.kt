@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.launcher.widgets.clock
 
+import de.mm20.launcher2.ui.component.SheetTitle
+import de.mm20.launcher2.ui.component.SheetGroup
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,7 +20,6 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
@@ -74,13 +75,8 @@ fun ClockStudioSettings(
     style: ClockWidgetStyle.Studio,
     onChange: (ClockWidgetStyle.Studio) -> Unit,
 ) {
-    Text(
-        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.secondary,
-        text = stringResource(R.string.clock_studio_title)
-    )
-    OutlinedCard {
+    SheetTitle(stringResource(R.string.clock_studio_title))
+    SheetGroup {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
@@ -109,6 +105,22 @@ fun ClockStudioSettings(
                     )
                 }
             }
+            SwitchPreference(
+                title = stringResource(R.string.clock_studio_fit),
+                summary = stringResource(R.string.clock_studio_fit_summary),
+                icon = R.drawable.text_fields_24px,
+                value = style.fit,
+                onValueChanged = { onChange(style.copy(fit = it)) },
+            )
+            AnimatedVisibility(style.fit) {
+                SwitchPreference(
+                    title = stringResource(R.string.clock_studio_poster),
+                    summary = stringResource(R.string.clock_studio_poster_summary),
+                    icon = R.drawable.today_24px,
+                    value = style.poster,
+                    onValueChanged = { onChange(style.copy(poster = it)) },
+                )
+            }
             SliderPreference(
                 title = stringResource(R.string.clock_studio_size),
                 icon = R.drawable.format_size_24px,
@@ -128,6 +140,8 @@ fun ClockStudioSettings(
                 step = 100,
                 onValueChanged = { onChange(style.copy(weight = it)) },
             )
+            // A medida, el espacio entre letras sale del ancho de la pantalla.
+            AnimatedVisibility(!style.fit) {
             SliderPreference(
                 title = stringResource(R.string.clock_studio_letter_spacing),
                 icon = R.drawable.format_letter_spacing_24px,
@@ -143,6 +157,7 @@ fun ClockStudioSettings(
                     )
                 },
             )
+            }
             SwitchPreference(
                 title = stringResource(R.string.clock_studio_stacked),
                 summary = stringResource(R.string.clock_studio_stacked_summary),
@@ -226,7 +241,7 @@ fun ClockColorSettings(
     onChange: (Int?) -> Unit,
 ) {
     var showPicker by remember { mutableStateOf(false) }
-    OutlinedCard(modifier = Modifier.padding(top = 16.dp)) {
+    SheetGroup(modifier = Modifier.padding(top = 16.dp)) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
@@ -345,12 +360,7 @@ fun ClockHorizontalAlignmentSettings(
     value: ClockWidgetHorizontalAlignment,
     onChange: (ClockWidgetHorizontalAlignment) -> Unit,
 ) {
-    Text(
-        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.secondary,
-        text = stringResource(R.string.clock_horizontal_position)
-    )
+    SheetTitle(stringResource(R.string.clock_horizontal_position))
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)

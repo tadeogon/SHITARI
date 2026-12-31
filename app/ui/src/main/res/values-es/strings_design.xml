@@ -53,4 +53,16 @@
     <string name="widget_config_music_cover_color">Tarjeta del color de la tapa</string>
     <string name="preference_best_match">Mejor resultado en grande</string>
     <string name="preference_best_match_summary">La primera app sale grande y con sus accesos directos</string>
+    <string name="look_mine">Como estaba</string>
+    <string name="look_ink">Tinta</string>
+    <string name="look_poster">Afiche</string>
+    <string name="look_lapacho">Lapacho</string>
+    <string name="look_sigh">Suspiro</string>
+    <string name="look_newspaper">Diario</string>
+    <string name="look_outline">Contorno</string>
+    <string name="look_small">Chiquito</string>
+    <string name="clock_studio_fit">A medida</string>
+    <string name="clock_studio_fit_summary">La hora se estira hasta ocupar todo el ancho</string>
+    <string name="clock_studio_poster">Fecha grande</string>
+    <string name="clock_studio_poster_summary">La fecha también ocupa el ancho, debajo de la hora</string>
 </resources>

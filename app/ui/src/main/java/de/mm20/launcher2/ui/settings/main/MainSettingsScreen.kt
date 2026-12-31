@@ -55,6 +55,7 @@ fun MainSettingsScreen() {
         title = stringResource(R.string.settings),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item { LookPicker() }
         item {
             PreferenceCategory(title = stringResource(R.string.settings_group_screen)) {
                 Preference(

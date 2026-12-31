@@ -1,5 +1,11 @@
 package de.mm20.launcher2.ui.settings.filterbar
 
+import androidx.compose.material3.TopAppBarDefaults
+import de.mm20.launcher2.ui.theme.card
+import de.mm20.launcher2.ui.theme.page
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Row
@@ -75,6 +81,7 @@ fun FilterBarSettingsScreen() {
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.page,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -85,6 +92,10 @@ fun FilterBarSettingsScreen() {
                         maxLines = 1
                     )
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.page,
+                    scrolledContainerColor = MaterialTheme.colorScheme.page,
+                ),
                 navigationIcon = {
                     IconButton(onClick = {
                         if (backStack.size <= 1) {
@@ -109,7 +120,12 @@ fun FilterBarSettingsScreen() {
         LazyDragAndDropColumn(
             state = listState,
             bidirectionalDrag = false,
-            contentPadding = it,
+            contentPadding = PaddingValues(
+                top = it.calculateTopPadding(),
+                bottom = it.calculateBottomPadding() + 24.dp,
+                start = 12.dp,
+                end = 12.dp,
+            ),
             modifier = Modifier
                 .fillMaxSize()
         ) {
@@ -131,8 +147,8 @@ fun FilterBarSettingsScreen() {
                     Text(
                         modifier = Modifier,
                         text = stringResource(R.string.hint_drag_and_drop_reorder),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.secondary
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -142,16 +158,25 @@ fun FilterBarSettingsScreen() {
                     ?: disabledItems.getOrNull(i - enabledItems!!.size - 1)
                 if (prevItem != null && prevItem.isCategory != item.isCategory) {
                     item(key = "divider-$i") {
-                        HorizontalDivider()
+                        Spacer(Modifier.height(10.dp))
                     }
                 }
+                val nextItem = enabledItems!!.getOrNull(i + 1)
+                    ?: disabledItems.getOrNull(i - enabledItems!!.size + 1)
                 item(key = item) {
+                    val isFirst = prevItem?.isCategory != item.isCategory
+                    val isLast = nextItem?.isCategory != item.isCategory
+                    val rowShape = MaterialTheme.shapes.medium.withCorners(
+                        topStart = isFirst, topEnd = isFirst,
+                        bottomStart = isLast, bottomEnd = isLast,
+                    )
                     DraggableItem(state = listState, key = item) {
                         val elevation by animateDpAsState(if (it) 4.dp else 0.dp)
                         Surface(
                             shadowElevation = elevation,
-                            tonalElevation = elevation,
-                            modifier = Modifier.zIndex(if (it) 1f else 0f)
+                            color = MaterialTheme.colorScheme.card,
+                            shape = rowShape,
+                            modifier = Modifier.padding(vertical = 1.dp).zIndex(if (it) 1f else 0f)
                         ) {
                             SwitchPreference(
                                 title = item.getLabel(context),

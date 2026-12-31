@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.launcher.widgets.clock
 
+import de.mm20.launcher2.ui.component.SheetTitle
+import de.mm20.launcher2.ui.component.SheetGroup
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -28,7 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -559,7 +560,7 @@ fun ConfigureClockWidgetSheet(
                     onChange = { viewModel.setClockStyle(it) },
                 )
             }
-            OutlinedCard(
+            SheetGroup(
                 modifier = Modifier.padding(top = 16.dp),
             ) {
                 Column(
@@ -614,7 +615,7 @@ fun ConfigureClockWidgetSheet(
                     }
                 }
             }
-            OutlinedCard(
+            SheetGroup(
                 modifier = Modifier.padding(top = 16.dp),
             ) {
                 Column(
@@ -724,13 +725,8 @@ fun ConfigureClockWidgetSheet(
                     onChange = { viewModel.setHorizontalAlignment(it) },
                 )
             }
-            Text(
-                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.secondary,
-                text = stringResource(R.string.preference_clockwidget_dynamic_zone)
-            )
-            OutlinedCard(
+            SheetTitle(stringResource(R.string.preference_clockwidget_dynamic_zone))
+            SheetGroup(
                 modifier = Modifier,
             ) {
                 Column(
