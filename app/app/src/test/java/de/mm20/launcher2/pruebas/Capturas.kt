@@ -1,5 +1,13 @@
 package de.mm20.launcher2.pruebas
 
+import androidx.compose.ui.test.onLast
+import android.content.pm.LauncherApps
+import org.robolectric.Shadows.shadowOf
+import de.mm20.launcher2.ui.R
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onFirst
@@ -86,6 +94,34 @@ class Capturas : PruebaDePantalla() {
         regla.onRoot().performTouchInput { swipeDown() }
         avanzar(1500)
         capturaClaroYOscuro("lista")
+    }
+
+    /** Lo que se abre al mantener apretado: menú de una app, personalizarla y editar favoritos. */
+    @Test
+    fun menus() {
+        // Robolectric no sabe buscar los accesos directos de una app
+        shadowOf(app.getSystemService(LauncherApps::class.java)).setHasShortcutHostPermission(false)
+        abrirInicio()
+        regla.onRoot().performTouchInput { swipeDown() }
+        avanzar(1500)
+        regla.onNodeWithText("Fortnite").performTouchInput { longClick() }
+        avanzar(1500)
+        capturaClaroYOscuro("menuDeApp")
+        regla.onAllNodesWithContentDescription(app.getString(R.string.action_more_actions)).onLast().performClick()
+        avanzar(800)
+        regla.onNodeWithText(app.getString(R.string.menu_customize)).performClick()
+        avanzar(2000)
+        capturaClaroYOscuro("personalizarApp")
+    }
+
+    @Test
+    fun editarFavoritos() {
+        abrirInicio()
+        regla.onRoot().performTouchInput { swipeDown() }
+        avanzar(1500)
+        regla.onAllNodesWithContentDescription(app.getString(R.string.menu_item_edit_favs)).onFirst().performClick()
+        avanzar(2000)
+        capturaClaroYOscuro("editarFavoritos")
     }
 
     @Test
