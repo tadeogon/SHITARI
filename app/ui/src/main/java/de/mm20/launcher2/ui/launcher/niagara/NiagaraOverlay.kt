@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.niagara
 
+import de.mm20.launcher2.ui.theme.card
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -804,7 +805,7 @@ private fun DrawerSearchField(
             .height(56.dp)
             .launcherSurface(
                 MaterialTheme.shapes.extraLarge,
-                MaterialTheme.colorScheme.surfaceContainerHigh,
+                MaterialTheme.colorScheme.card,
             )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },

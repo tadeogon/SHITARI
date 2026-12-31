@@ -92,7 +92,7 @@ class TypographyRepository(
         get() = Typography(
             id = RoundedTypographyId,
             builtIn = true,
-            name = "Google Sans (Rounded)",
+            name = context.getString(R.string.typography_name_rounded),
             fonts = mapOf(
                 "brand" to FontFamily.LauncherDefault(mapOf("ROND" to 100f, "wdth" to BrandWidth)),
                 "plain" to FontFamily.LauncherDefault(mapOf("ROND" to 100f)),
@@ -106,7 +106,7 @@ class TypographyRepository(
         get() = Typography(
             id = SystemFontId,
             builtIn = true,
-            name = context.getString(R.string.preference_value_system_default),
+            name = context.getString(R.string.typography_name_system),
             fonts = mapOf(
                 "brand" to FontFamily.DeviceHeadline,
                 "plain" to FontFamily.DeviceBody,
@@ -119,7 +119,7 @@ class TypographyRepository(
         get() = Typography(
             id = SerifId,
             builtIn = true,
-            name = "Serif",
+            name = context.getString(R.string.typography_name_serif),
             fonts = mapOf(
                 "brand" to FontFamily.Serif,
                 "plain" to FontFamily.Serif,
@@ -132,7 +132,7 @@ class TypographyRepository(
         get() = Typography(
             id = MonospaceId,
             builtIn = true,
-            name = "Monospace",
+            name = context.getString(R.string.typography_name_monospace),
             fonts = mapOf(
                 "brand" to FontFamily.Monospace,
                 "plain" to FontFamily.Monospace,

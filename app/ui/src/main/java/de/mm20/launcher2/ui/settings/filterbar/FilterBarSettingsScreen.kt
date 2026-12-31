@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.filterbar
 
+import de.mm20.launcher2.ui.ktx.withCorners
 import androidx.compose.material3.TopAppBarDefaults
 import de.mm20.launcher2.ui.theme.card
 import de.mm20.launcher2.ui.theme.page
