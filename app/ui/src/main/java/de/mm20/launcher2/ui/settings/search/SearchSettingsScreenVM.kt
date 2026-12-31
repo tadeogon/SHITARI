@@ -165,6 +165,13 @@ class SearchSettingsScreenVM : ViewModel(), KoinComponent {
         searchUiSettings.setOpenKeyboard(autoFocus)
     }
 
+    val bestMatchCard = searchUiSettings.bestMatchCard
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    fun setBestMatchCard(enabled: Boolean) {
+        searchUiSettings.setBestMatchCard(enabled)
+    }
+
     val launchOnEnter = searchUiSettings.launchOnEnter
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 

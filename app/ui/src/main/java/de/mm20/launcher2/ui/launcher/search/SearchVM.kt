@@ -163,6 +163,12 @@ class SearchVM : ViewModel(), KoinComponent {
     val filterBar = searchFilterSettings.filterBar
     val filterBarItems = searchFilterSettings.filterBarItems
 
+    /** Mostrar la primera app en grande, con sus accesos directos. */
+    val showBestMatch = searchUiSettings.bestMatchCard
+
+    /** La primera app de los resultados de lo que está escrito, o null si no hay nada escrito. */
+    val topApp = mutableStateOf<Application?>(null)
+
     val bestMatch = mutableStateOf<Searchable?>(null)
 
     val selectedAppProfileType = mutableStateOf(Profile.Type.Personal)
@@ -275,6 +281,7 @@ class SearchVM : ViewModel(), KoinComponent {
                         hiddenItems += hiddenPrivateApps
                         previousResults = SearchResults(apps = apps)
 
+                        topApp.value = null
                         searchActionResults.clear()
                         appResults.updateItems(apps)
                         workAppResults.updateItems(workApps)
@@ -304,6 +311,7 @@ class SearchVM : ViewModel(), KoinComponent {
                             ?.filterNot { hiddenKeys.contains(it.key) }
                             ?.applyRanking(query)
                         )
+                        topApp.value = appResults.firstOrNull()
                         appShortcutResults.updateItems(
                             results.shortcuts
                             ?.filterNot { hiddenKeys.contains(it.key) }

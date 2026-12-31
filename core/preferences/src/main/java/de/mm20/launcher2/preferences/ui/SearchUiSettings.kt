@@ -117,6 +117,13 @@ class SearchUiSettings internal constructor(
         }
     }
 
+    val bestMatchCard
+        get() = launcherDataStore.data.map { it.searchBestMatchCard }.distinctUntilChanged()
+
+    fun setBestMatchCard(enabled: Boolean) {
+        launcherDataStore.update { it.copy(searchBestMatchCard = enabled) }
+    }
+
     val appDrawerGrouping
         get() = launcherDataStore.data.map { it.appDrawerGrouping }.distinctUntilChanged()
 

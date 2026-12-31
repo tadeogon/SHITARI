@@ -90,6 +90,7 @@ data class LauncherSettingsData internal constructor(
     val niagaraAlphabetLeft: Boolean = false,
     val niagaraLetterPreview: Boolean = true,
     val niagaraFrequentApps: Boolean = true,
+    val searchBestMatchCard: Boolean = true,
 
     val fileSearchProviders: Set<String> = setOf("local"),
 
@@ -133,7 +134,7 @@ data class LauncherSettingsData internal constructor(
     val searchBarColors: SearchBarColors = SearchBarColors.Auto,
     val searchBarKeyboard: Boolean = true,
     val searchLaunchOnEnter: Boolean = true,
-    val searchBarBottom: Boolean = false,
+    val searchBarBottom: Boolean = true,
     val searchBarFixed: Boolean = false,
 
     val searchResultsReversed: Boolean = false,

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.ui.R
@@ -331,10 +332,10 @@ private fun AppGroupHeader(title: String, reverse: Boolean) {
             .padding(
                 start = 16.dp,
                 end = 16.dp,
-                top = if (reverse) 4.dp else 12.dp,
-                bottom = if (reverse) 12.dp else 4.dp,
+                top = if (reverse) 4.dp else 14.dp,
+                bottom = if (reverse) 14.dp else 6.dp,
             ),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, lineHeight = 22.sp),
+        color = MaterialTheme.colorScheme.onSurface,
     )
 }

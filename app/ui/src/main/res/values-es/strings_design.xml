@@ -51,4 +51,6 @@
     <string name="widget_config_weather_days">Próximos días</string>
     <string name="widget_config_weather_details">Viento, humedad y UV</string>
     <string name="widget_config_music_cover_color">Tarjeta del color de la tapa</string>
+    <string name="preference_best_match">Mejor resultado en grande</string>
+    <string name="preference_best_match_summary">La primera app sale grande y con sus accesos directos</string>
 </resources>

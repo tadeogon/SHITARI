@@ -62,7 +62,7 @@ import java.time.format.DateTimeFormatter
     sdk = [37],
     application = LauncherApplication::class,
     qualifiers = "es-rAR-w384dp-h832dp-long-round-highdr-port-notnight-450dpi",
-    shadows = [SombraFondo::class],
+    shadows = [SombraFondo::class, SombraAccesos::class],
 )
 abstract class PruebaDePantalla {
 

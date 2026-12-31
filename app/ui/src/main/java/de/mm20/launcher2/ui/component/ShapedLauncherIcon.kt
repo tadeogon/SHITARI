@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.component
 
+import androidx.compose.ui.graphics.drawscope.Stroke
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Matrix
@@ -120,6 +121,9 @@ fun ShapedLauncherIcon(
         bgTone = if (LocalDarkTheme.current) 30 else 90,
     )
 
+    val edgeColor = if (LocalDarkTheme.current) Color.White.copy(alpha = 0.10f)
+    else Color.Black.copy(alpha = 0.10f)
+
     var currentBitmap by remember {
         mutableStateOf(currentIcon?.getCachedBitmap(renderSettings))
     }
@@ -163,6 +167,11 @@ fun ShapedLauncherIcon(
                                 Density(density, fontScale)
                             )
                         drawOutline(outline, brush)
+                        // Un borde apenas visible, para que un ícono blanco no se pierda sobre
+                        // una tarjeta blanca ni uno negro sobre una negra.
+                        drawOutline(
+                            outline, edgeColor, style = Stroke(width = 1.dp.toPx())
+                        )
                     }
                 }
                 // Background layer is always static layer, color layer, or transparent layer

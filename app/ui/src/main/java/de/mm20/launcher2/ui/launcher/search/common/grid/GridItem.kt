@@ -59,7 +59,9 @@ import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.Searchable
 import de.mm20.launcher2.search.Website
+import de.mm20.launcher2.ui.component.FittedLabel
 import de.mm20.launcher2.ui.component.LauncherCard
+import de.mm20.launcher2.ui.component.canFitLabels
 import de.mm20.launcher2.ui.component.LocalIconShape
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.ktx.toPixels
@@ -186,14 +188,24 @@ fun GridItem(
                 icon = { icon },
             )
         }
-        if (showLabels) {
+        val labelStyle = MaterialTheme.typography.bodySmall
+        if (showLabels && labelMaxLines == 1 && labelStyle.canFitLabels) {
+            FittedLabel(
+                text = item.labelOverride ?: item.label,
+                style = labelStyle,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+            )
+        } else if (showLabels) {
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
                 text = item.labelOverride ?: item.label,
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall,
+                style = labelStyle,
                 maxLines = labelMaxLines,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onBackground,

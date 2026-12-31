@@ -95,6 +95,7 @@ fun SearchSettingsScreen() {
 
 
     val autoFocus by viewModel.autoFocus.collectAsStateWithLifecycle(null)
+    val bestMatch by viewModel.bestMatchCard.collectAsStateWithLifecycle(null)
     val launchOnEnter by viewModel.launchOnEnter.collectAsStateWithLifecycle(null)
     val reverseSearchResults by viewModel.reverseSearchResults.collectAsStateWithLifecycle(null)
     val filterBar by viewModel.filterBar.collectAsStateWithLifecycle(null)
@@ -430,6 +431,13 @@ fun SearchSettingsScreen() {
                     onValueChanged = {
                         viewModel.setAutoFocus(it)
                     }
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.preference_best_match),
+                    summary = stringResource(R.string.preference_best_match_summary),
+                    icon = R.drawable.star_24px,
+                    value = bestMatch == true,
+                    onValueChanged = { viewModel.setBestMatchCard(it) }
                 )
                 SwitchPreference(
                     title = stringResource(R.string.preference_search_bar_launch_on_enter),
