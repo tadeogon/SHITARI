@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.component.preferences
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Box
@@ -57,7 +60,11 @@ fun PreferenceScreen(
                 title,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(end = 16.dp),
-                maxLines = 1
+                maxLines = 1,
+                // Un título largo se achica antes que cortarse.
+                autoSize = LocalTextStyle.current.fontSize.let { full ->
+                    TextAutoSize.StepBased(full * 0.66f, full, 0.5.sp)
+                },
             )
         },
         topBarActions = topBarActions,

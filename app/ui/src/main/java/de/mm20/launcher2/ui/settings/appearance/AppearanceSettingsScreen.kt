@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.appearance
 
+import de.mm20.launcher2.preferences.AnimationMode
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -60,6 +61,17 @@ fun AppearanceSettingsScreen() {
                         if (newValue == null) return@ListPreference
                         viewModel.setColorScheme(newValue)
                     }
+                )
+                val animations by viewModel.animations.collectAsState()
+                ListPreference(
+                    title = stringResource(R.string.preference_animations),
+                    items = listOf(
+                        stringResource(R.string.preference_animations_system) to AnimationMode.System,
+                        stringResource(R.string.preference_animations_always) to AnimationMode.Always,
+                        stringResource(R.string.preference_animations_never) to AnimationMode.Never,
+                    ),
+                    value = animations,
+                    onValueChanged = { if (it != null) viewModel.setAnimations(it) }
                 )
             }
         }

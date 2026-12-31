@@ -65,4 +65,8 @@
     <string name="clock_studio_fit_summary">La hora se estira hasta ocupar todo el ancho</string>
     <string name="clock_studio_poster">Fecha grande</string>
     <string name="clock_studio_poster_summary">La fecha también ocupa el ancho, debajo de la hora</string>
+    <string name="preference_animations">Animaciones</string>
+    <string name="preference_animations_system">Como en el celu</string>
+    <string name="preference_animations_always">Siempre</string>
+    <string name="preference_animations_never">Sin animaciones</string>
 </resources>

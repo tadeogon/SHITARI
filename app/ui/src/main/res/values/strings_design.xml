@@ -65,4 +65,8 @@
     <string name="clock_studio_fit_summary">The time stretches to fill the whole screen width</string>
     <string name="clock_studio_poster">Large date</string>
     <string name="clock_studio_poster_summary">The date also fills the width, below the time</string>
+    <string name="preference_animations">Animations</string>
+    <string name="preference_animations_system">Follow the phone</string>
+    <string name="preference_animations_always">Always on</string>
+    <string name="preference_animations_never">Off</string>
 </resources>

@@ -24,6 +24,7 @@ data class LauncherSettingsData internal constructor(
     val uiTypographyId: UUID = UUID(0L, 0L),
 
     val uiCompatModeColors: Boolean = false,
+    val uiAnimations: AnimationMode = AnimationMode.System,
     @Deprecated("No longer in use, only used for migration")
     val uiBaseLayout: BaseLayout = BaseLayout.PullDown,
     val uiOrientation: ScreenOrientation = ScreenOrientation.Auto,
@@ -252,6 +253,14 @@ data class LauncherSettingsData internal constructor(
     ) : this(
         gridColumnCount = context.resources.getInteger(R.integer.config_columnCount),
     )
+}
+
+@Serializable
+enum class AnimationMode {
+    /** Lo que diga el celu, incluida la escala de las opciones de desarrollador. */
+    System,
+    Always,
+    Never,
 }
 
 @Serializable

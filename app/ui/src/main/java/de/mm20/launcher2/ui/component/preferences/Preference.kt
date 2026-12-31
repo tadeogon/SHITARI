@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.component.preferences
 
+import androidx.compose.foundation.layout.size
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -150,6 +151,7 @@ fun Preference(
         icon = {
             if (icon != null) {
                 Icon(
+                    modifier = Modifier.size(24.dp),
                     painter = painterResource(icon),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface,

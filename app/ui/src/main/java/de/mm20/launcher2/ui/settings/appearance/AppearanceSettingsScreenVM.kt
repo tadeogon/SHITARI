@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.appearance
 
+import de.mm20.launcher2.preferences.AnimationMode
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.preferences.ColorScheme
@@ -51,6 +52,13 @@ class AppearanceSettingsScreenVM : ViewModel(), KoinComponent {
         it.name
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    val animations = uiSettings.animations
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    fun setAnimations(mode: AnimationMode) {
+        uiSettings.setAnimations(mode)
+    }
 
     val compatModeColors = uiSettings.compatModeColors
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)

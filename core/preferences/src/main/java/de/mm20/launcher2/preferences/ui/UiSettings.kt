@@ -1,5 +1,6 @@
 package de.mm20.launcher2.preferences.ui
 
+import de.mm20.launcher2.preferences.AnimationMode
 import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.GestureAction
 import de.mm20.launcher2.preferences.IconShape
@@ -141,6 +142,13 @@ class UiSettings internal constructor(
         get() = launcherDataStore.data.map {
             it.uiColorScheme
         }.distinctUntilChanged()
+
+    val animations
+        get() = launcherDataStore.data.map { it.uiAnimations }.distinctUntilChanged()
+
+    fun setAnimations(mode: AnimationMode) {
+        launcherDataStore.update { it.copy(uiAnimations = mode) }
+    }
 
     val compatModeColors
         get() = launcherDataStore.data.map {

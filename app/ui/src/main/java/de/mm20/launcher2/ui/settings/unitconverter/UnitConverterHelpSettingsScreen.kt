@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.settings.unitconverter
 
+import androidx.compose.ui.draw.clip
+import de.mm20.launcher2.ui.ktx.withCorners
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +54,13 @@ fun UnitConverterHelpSettingsScreen() {
             }
             items(availableUnits.getOrNull(i)?.size ?: 0) {
                 val unit = availableUnits[i].getOrNull(it) ?: return@items
+                val isFirst = it == 0
+                val isLast = it == availableUnits[i].lastIndex
+                Box(
+                    Modifier.clip(
+                        MaterialTheme.shapes.medium.withCorners(isFirst, isFirst, isLast, isLast)
+                    )
+                ) {
                 Preference(
                     title = unit.formatName(LocalContext.current, 1.0),
                     controls = {
@@ -64,6 +73,7 @@ fun UnitConverterHelpSettingsScreen() {
                         }
                     },
                 )
+                }
             }
         }
     }
