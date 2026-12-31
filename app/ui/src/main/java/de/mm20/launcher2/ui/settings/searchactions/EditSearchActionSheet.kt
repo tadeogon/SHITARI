@@ -770,7 +770,7 @@ fun CustomizeCustomIntent(viewModel: EditSearchActionSheetVM) {
         }
 
         Text(
-            text = "Query",
+            text = stringResource(R.string.search_action_query),
             modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
             style = MaterialTheme.typography.titleSmall,
         )
@@ -873,7 +873,7 @@ fun CustomizeCustomIntent(viewModel: EditSearchActionSheetVM) {
         )
 
         Text(
-            text = "Base intent",
+            text = stringResource(R.string.search_action_base_intent),
             modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
             style = MaterialTheme.typography.titleSmall,
         )
@@ -1049,7 +1049,7 @@ fun PickIcon(viewModel: EditSearchActionSheetVM) {
                 ) {
                     Text(
                         modifier = Modifier.padding(end = 16.dp),
-                        text = "Monochrome",
+                        text = stringResource(R.string.search_action_monochrome),
                         textAlign = TextAlign.End,
                         style = MaterialTheme.typography.labelMedium,
                     )
