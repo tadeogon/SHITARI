@@ -167,7 +167,8 @@ fun SearchColumn(
     LaunchedEffect(profiles) {
         var previousState: Profile.State? = null
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            viewModel.profileStates.map { it[Profile.Type.Private] }.collect {
+            viewModel.profileStates.collect { states ->
+                val it = states[Profile.Type.Private]
 
                 if (it == previousState) return@collect
                 previousState = it
@@ -175,7 +176,9 @@ fun SearchColumn(
                 viewModel.search("")
 
                 if (it?.locked == false && !it.hidden) {
-                    val index = profiles.indexOfFirst { p -> p.type == Profile.Type.Private }
+                    // The index counts only the profiles that are shown
+                    val index = profiles.filter { p -> states[p.type]?.hidden == false }
+                        .indexOfFirst { p -> p.type == Profile.Type.Private }
                     if (index != -1) {
                         selectedAppProfileIndex = index
                     }

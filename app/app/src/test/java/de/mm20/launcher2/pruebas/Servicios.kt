@@ -5,7 +5,10 @@ package de.mm20.launcher2.pruebas
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState as EstadoAndroid
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.StyleSpan
 import android.os.Looper
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
@@ -96,6 +99,18 @@ class Servicios : PruebaDePantalla() {
         val original = notificacion(flags = NotificationCompat.FLAG_GROUP_SUMMARY)
         assertTrue(original.isGroupSummary)
         assertTrue(Notification(original, NotificationListenerService.Ranking()).isGroupSummary)
+    }
+
+    /** Muchas apps (WhatsApp, por ejemplo) mandan el texto con negritas o emojis: no es un String. */
+    @Test
+    fun seLeenLosAvisosConFormato() {
+        val aviso = notificacion(Bundle().apply {
+            putCharSequence(NotificationCompat.EXTRA_TITLE, SpannableString("Sofi"))
+            putCharSequence(NotificationCompat.EXTRA_TEXT, SpannableString("¿Venís?").apply {
+                setSpan(StyleSpan(Typeface.BOLD), 0, 3, 0)
+            })
+        })
+        assertEquals("Sofi" to "¿Venís?", aviso.title to aviso.text)
     }
 
     @Test
