@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
@@ -43,6 +44,25 @@ class Funciona : PruebaDePantalla() {
         regla.onNodeWithText("Fortnite").assertIsDisplayed()
         modo(oscuro = true)
         regla.onNodeWithText("Fortnite").assertIsDisplayed()
+    }
+
+    /** Antes quedaba el teclado abierto sobre el inicio y lo que se escribía no mostraba nada. */
+    @Test
+    fun tocarBuscarMientrasSeCierraLoVuelveAAbrir() {
+        val inicio = abrirInicio()
+        for (demora in listOf(32L, 96L, 160L, 256L)) {
+            abrirCajon()
+            regla.onNodeWithText("Fortnite").assertIsDisplayed()
+            // Se cierra con el dedo: vuelve al inicio con una animación
+            regla.onRoot().performTouchInput { swipeDown(startY = height * .4f, endY = height * .7f) }
+            avanzar(demora)
+            regla.onAllNodes(hasSetTextAction()).onFirst().performTouchInput { click() }
+            avanzar(1500)
+            captura("buscar-mientras-cierra-$demora")
+            regla.onNodeWithText("Fortnite").assertIsDisplayed()
+            inicio.runOnUiThread { inicio.onBackPressedDispatcher.onBackPressed() }
+            avanzar(1500)
+        }
     }
 
     @Test

@@ -723,7 +723,9 @@ internal class LauncherScaffoldState(
             onSearchRequested?.invoke(NiagaraTrigger.SearchBar)
             return
         }
-        if (currentComponent is SearchComponent) return
+        // While search is still animating closed, a tap has to open it again. Ignoring it would
+        // leave the keyboard open on the home page, typing into a search that isn't visible.
+        if (currentComponent is SearchComponent && lastTargetPage == ScaffoldPage.Secondary) return
         openSearch()
     }
 
@@ -885,11 +887,18 @@ internal class LauncherScaffoldState(
         }
     }
 
+    /**
+     * The page that the most recent transition leads to, whether it is still running or not.
+     */
+    private var lastTargetPage =
+        if (initialGesture != null) ScaffoldPage.Secondary else ScaffoldPage.Home
+
     private suspend fun transitionToPage(
         targetPage: ScaffoldPage,
         component: ScaffoldComponent,
         animate: suspend () -> Unit,
     ) = withContext(NonCancellable) {
+        lastTargetPage = targetPage
         when (targetPage) {
             ScaffoldPage.Secondary -> {
                 config.homeComponent.onPreDismiss(this@LauncherScaffoldState)

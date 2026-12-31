@@ -37,6 +37,27 @@ def foto(nombre):
         print(f"!! foto {nombre}: {e}", flush=True)
 
 
+def pantalla():
+    from PIL import Image
+    return Image.open(io.BytesIO(sh("screencap -p", binario=True))).convert("L").resize((108, 234))
+
+
+REFERENCIA = None
+
+
+def marcar_inicio():
+    """Guarda cómo se ve el inicio, para saber después si algo se abrió encima."""
+    global REFERENCIA
+    REFERENCIA = pantalla()
+
+
+def abierto():
+    """True si el centro de la pantalla ya no es el del inicio."""
+    from PIL import ImageChops, ImageStat
+    caja = (0, 55, 108, 150)
+    return ImageStat.Stat(ImageChops.difference(pantalla().crop(caja), REFERENCIA.crop(caja))).mean[0] > 6
+
+
 def revisar(donde):
     """Anota los cierres y congelamientos de la app desde la última vez."""
     log = sh("logcat -d -b crash,main,system -v brief")
@@ -61,12 +82,34 @@ def deslizar(x1, y1, x2, y2, ms=220):
     sh(f"input swipe {x1} {y1} {x2} {y2} {ms}")
 
 
-def abajo(ms=220): deslizar(540, 900, 540, 1700, ms)
-def arriba(ms=220): deslizar(540, 1700, 540, 700, ms)
+def abajo(ms=220): deslizar(540, 700, 540, 2000, ms)
+def arriba(ms=220): deslizar(540, 1900, 540, 500, ms)
 def atras(): sh("input keyevent BACK"); time.sleep(.7)
 
 
-COLUMNAS = {}
+def volver():
+    """Con el teclado abierto, el primer "atrás" solo cierra el teclado."""
+    atras(); atras()
+
+
+def gestos(nombre, accion, veces=12):
+    """Repite un gesto desde el inicio y cuenta cuántas veces abre lo que tiene que abrir."""
+    mal = 0
+    for i in range(veces):
+        inicio()
+        if abierto():
+            print(f"!! {nombre} {i}: el inicio no estaba a la vista antes del gesto", flush=True)
+            foto(f"gesto-{nombre}-{i}-antes")
+        sh("logcat -c")
+        accion()
+        time.sleep(1.5)
+        if not abierto():
+            mal += 1
+            log = sh("logcat -d -b events,main,system -v time | grep -iE 'wm_|input_|mm20|imms|InputDispatcher|Choreographer' | tail -40")
+            print(f"!! {nombre} {i}: no abrió\n{log}", flush=True)
+            foto(f"gesto-{nombre}-{i}")
+        volver()
+    print(f"@@GESTO {nombre}: abrió {veces - mal} de {veces}", flush=True)
 
 
 def medir(nombre, accion, veces=10):
@@ -105,12 +148,14 @@ def medir(nombre, accion, veces=10):
 def arranque(veces=6):
     t = []
     for _ in range(veces):
+        # Al pararla, Android la vuelve a abrir solo (es el inicio): el tiempo sale del registro.
+        sh("logcat -c")
         sh(f"am force-stop {PAQ}")
-        time.sleep(1)
-        m = re.search(r"TotalTime: (\d+)", sh(f"am start -W -n {INICIO} -a android.intent.action.MAIN"))
+        time.sleep(4)
+        m = re.search(r"Displayed " + re.escape(PAQ) + r"/\S+.*?: \+(?:(\d+)s)?(\d+)ms",
+                      sh("logcat -d -b main,system -v brief"))
         if m:
-            t.append(int(m[1]))
-        time.sleep(1.5)
+            t.append(int(m[1] or 0) * 1000 + int(m[2]))
     if t:
         print(f"@@MEDIDA {ETIQUETA} | arranque en frío | mitad {statistics.median(t):.0f} ms | {t}", flush=True)
 
@@ -119,15 +164,19 @@ def preferencias(**cambios):
     """Cambia ajustes escribiendo el archivo de la app (el emulador tiene root)."""
     ruta = f"/data/data/{PAQ}/files/datastore/settings.json"
     sh(f"am force-stop {PAQ}")
-    actual = sh(f"cat {ruta}")
     try:
-        datos = json.loads(actual)
+        datos = json.loads(sh(f"cat {ruta}"))
     except ValueError:
-        print("!! no pude leer settings.json:", actual[:200])
-        return
+        datos = {"schemaVersion": 6}  # recién instalada: todavía no guardó nada
     datos.update(cambios)
     b = base64.b64encode(json.dumps(datos).encode()).decode()
-    sh(f"echo {b} | base64 -d > {ruta}")
+    sh(f"mkdir -p $(dirname {ruta}); echo {b} | base64 -d > {ruta}; "
+       f"chown -R $(stat -c %u:%g /data/data/{PAQ}) /data/data/{PAQ}/files; restorecon -R /data/data/{PAQ}/files")
+    inicio(); time.sleep(3)
+    quedo = json.loads(sh(f"cat {ruta}") or "{}")
+    for k, v in cambios.items():
+        if quedo.get(k) != v:
+            print(f"!! el ajuste {k} no quedó en {v}: {quedo.get(k)}", flush=True)
 
 
 def instalar(apk):
@@ -144,20 +193,21 @@ def fluidez():
     arranque()
     inicio()
     sh("logcat -c")
-    medir("abrir y cerrar cajón", lambda: (abajo(), time.sleep(.6), atras()))
+    medir("abrir y cerrar cajón", lambda: (abajo(), time.sleep(.6), volver()))
     medir("abrir y cerrar widgets", lambda: (arriba(), time.sleep(.6), atras()))
-    inicio(); abajo(); time.sleep(1)
-    medir("recorrer el cajón", lambda: (arriba(120), time.sleep(.5), abajo(120)), 8)
-    atras()
+    inicio(); abajo(); time.sleep(1); atras()  # el primer "atrás" cierra el teclado
+    foto(f"{ETIQUETA}-cajon")
+    medir("recorrer el cajón", lambda: (arriba(120), time.sleep(.5), deslizar(540, 700, 540, 1500, 200)), 8)
     medir("tocar buscar y volver", lambda: (sh("input tap 540 250"), time.sleep(.8), atras(), atras()), 8)
     inicio()
-    preferencias(appDrawerStyle="Niagara")
+    preferencias(appDrawerStyle="niagara")
     inicio()
     medir("abrir y cerrar lista", lambda: (abajo(), time.sleep(.6), atras()))
     abajo(); time.sleep(1)
+    foto(f"{ETIQUETA}-lista")
     medir("recorrer la lista", lambda: (arriba(120), time.sleep(.5), abajo(120)), 8)
     atras()
-    preferencias(appDrawerStyle="Kvaesitso")
+    preferencias(appDrawerStyle="kvaesitso")
     revisar("medición de fluidez")
 
 
@@ -172,7 +222,14 @@ def paso(nombre, *acciones, espera=1.0):
 
 def recorrido():
     inicio()
+    marcar_inicio()
     paso("inicio")
+    gestos("bajar", abajo)
+    gestos("bajar-corto", lambda: deslizar(540, 900, 540, 1700))
+    gestos("subir", arriba)
+    gestos("subir-corto", lambda: deslizar(540, 1700, 540, 700))
+    gestos("tocar-buscar", lambda: sh("input tap 540 250"))
+    inicio()
     paso("cajon", abajo)
     paso("cajon-de-noche", lambda: sh("cmd uimode night yes"), espera=3)
     paso("cajon-de-dia", lambda: sh("cmd uimode night no"), espera=3)
@@ -210,7 +267,10 @@ def recorrido():
             sh(f"am start -W --activity-clear-top -n {AJUSTES}"); time.sleep(.5)
             for _ in range(r): arriba(300); time.sleep(.3)
     inicio()
-    preferencias(appDrawerStyle="Niagara", homeScreenWidgets=True)
+    preferencias(appDrawerStyle="niagara")
+    marcar_inicio()
+    gestos("lista-bajar", abajo)
+    preferencias(homeScreenWidgets=True)
     inicio()
     paso("lista-inicio")
     paso("lista", abajo)
@@ -226,6 +286,7 @@ def mono(semillas=(1, 2, 3), eventos=2500):
                f"--ignore-crashes --ignore-timeouts --ignore-security-exceptions {eventos}", 400)
         print(f"mono {s}:", r.splitlines()[-1] if r else "", flush=True)
         foto(f"mono-{s}")
+        print(f"mono {s}: ajustes que cambió:", sh(f"cat /data/data/{PAQ}/files/datastore/settings.json")[:1500])
         revisar(f"mono semilla {s}")
         sh("cmd statusbar collapse"); atras()
 
