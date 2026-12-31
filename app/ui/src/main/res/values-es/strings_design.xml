@@ -69,4 +69,5 @@
     <string name="preference_animations_system">Como en el celu</string>
     <string name="preference_animations_always">Siempre</string>
     <string name="preference_animations_never">Sin animaciones</string>
+    <string name="clock_studio_reset">Restablecer</string>
 </resources>

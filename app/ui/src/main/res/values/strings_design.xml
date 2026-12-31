@@ -69,4 +69,5 @@
     <string name="preference_animations_system">Follow the phone</string>
     <string name="preference_animations_always">Always on</string>
     <string name="preference_animations_never">Off</string>
+    <string name="clock_studio_reset">Reset</string>
 </resources>

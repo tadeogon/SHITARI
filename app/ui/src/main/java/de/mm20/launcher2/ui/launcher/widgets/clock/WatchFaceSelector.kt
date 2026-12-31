@@ -293,7 +293,7 @@ fun WatchFaceSelector(
                                                         null
                                                     )
                                                 },
-                                                text = { Text("Reset") },
+                                                text = { Text(stringResource(R.string.clock_studio_reset)) },
                                                 onClick = {
                                                     val widgetId = selected.widgetId
                                                     if (widgetId != null) {
