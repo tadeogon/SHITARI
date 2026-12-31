@@ -510,8 +510,12 @@ class SearchVM : ViewModel(), KoinComponent {
      * @param newItems The list of new items to merge with. If null, an empty list is used.
      */
     private fun <T> SnapshotStateList<T>.updateItems(newItems: List<T>?) {
+        val items = newItems ?: emptyList()
+        // Opening and closing the drawer reloads the same apps: replacing them would sort, group
+        // and draw everything again.
+        if (size == items.size && items.indices.all { this[it] == items[it] }) return
         clear()
-        addAll(newItems ?: emptyList())
+        addAll(items)
     }
 }
 

@@ -59,9 +59,7 @@ class AppCategories(
             val groups = appsByTitle.map { (title, groupApps) ->
                 AppGroup(
                     title = title,
-                    apps = groupApps.sortedWith { a, b ->
-                        collator.compare(a.labelOverride ?: a.label, b.labelOverride ?: b.label)
-                    },
+                    apps = groupApps.sortedByLabel(collator),
                 )
             }.sortedWith { a, b ->
                 when {
@@ -79,10 +77,11 @@ class AppCategories(
             val locale = Locale.getDefault()
             val appsByLetter = linkedMapOf<String, MutableList<Application>>()
 
+            val accents = "\\p{M}+".toRegex()
             for (app in apps.distinctBy { it.key }) {
                 val label = app.labelOverride ?: app.label
                 val normalized = Normalizer.normalize(label, Normalizer.Form.NFD)
-                    .replace("\\p{M}+".toRegex(), "")
+                    .replace(accents, "")
                 val letter = normalized.firstOrNull()
                     ?.uppercaseChar()
                     ?.takeIf { it in 'A'..'Z' }
@@ -94,9 +93,7 @@ class AppCategories(
             val groups = appsByLetter.map { (letter, groupApps) ->
                 AppGroup(
                     title = letter,
-                    apps = groupApps.sortedWith { a, b ->
-                        collator.compare(a.labelOverride ?: a.label, b.labelOverride ?: b.label)
-                    },
+                    apps = groupApps.sortedByLabel(collator),
                 )
             }.sortedWith { a, b ->
                 when {
@@ -110,6 +107,12 @@ class AppCategories(
         }
     }
 }
+
+/** Con una clave por app el orden sale mucho más rápido que comparando los textos de a pares. */
+private fun List<Application>.sortedByLabel(collator: Collator): List<Application> =
+    map { it to collator.getCollationKey(it.labelOverride ?: it.label) }
+        .sortedWith { a, b -> a.second.compareTo(b.second) }
+        .map { it.first }
 
 @Composable
 fun rememberAlphabeticalAppCategories(apps: List<Application>): AppCategories {
