@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Looper
+import android.os.Process
 import android.os.UserManager
 import android.view.View
 import android.view.WindowInsetsController
@@ -28,6 +29,7 @@ import de.mm20.launcher2.LauncherApplication
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.ColorScheme
+import de.mm20.launcher2.preferences.IconShape
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.launcher.LauncherActivity
 import de.mm20.launcher2.ui.settings.SettingsActivity
@@ -43,6 +45,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.PuenteRobolectric
 import org.robolectric.shadows.ShadowEnvironment
+import org.robolectric.shadows.ShadowUserManager
 import org.robolectric.util.ReflectionHelpers
 import java.io.File
 import java.time.Duration
@@ -99,10 +102,15 @@ abstract class PruebaDePantalla {
         instalarAppsFalsas(app)
         ponerBateria(app)
         ponerCalendario()
-        shadowOf(app.getSystemService(UserManager::class.java)).setUserUnlocked(true)
+        shadowOf(app.getSystemService(UserManager::class.java))
+            .setUserState(Process.myUserHandle(), ShadowUserManager.UserState.STATE_RUNNING_UNLOCKED)
+        // La app ya arrancó: que vuelva a mirar los perfiles y, con eso, las apps instaladas.
+        app.sendBroadcast(Intent(Intent.ACTION_PROFILE_ACCESSIBLE))
         Fondo.actual = Fondo.Oscuro
         // El Android simulado no arma la paleta "Material You" del fondo: que la calcule la app.
         traer<UiSettings>().setCompatModeColors(true)
+        // One UI recorta los íconos con forma de "squircle".
+        traer<UiSettings>().setIconShape(IconShape.Squircle)
         traer<PermissionsManager>().reportNotificationListenerState(true)
     }
 
@@ -138,7 +146,7 @@ abstract class PruebaDePantalla {
 
     protected fun modo(oscuro: Boolean) {
         traer<UiSettings>().setColorScheme(if (oscuro) ColorScheme.Dark else ColorScheme.Light)
-        avanzar(300)
+        avanzar(700)
     }
 
     protected fun abrirInicio(): LauncherActivity {

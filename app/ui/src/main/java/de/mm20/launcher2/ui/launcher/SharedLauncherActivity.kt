@@ -254,23 +254,17 @@ abstract class SharedLauncherActivity(
                                 NavBarEffects(modifier = Modifier.fillMaxSize())
                             }
 
-                            val config = remember(
+                            // Pages and gestures. Colors are added below: they change on their
+                            // own (night mode, new wallpaper) and must not rebuild the pages.
+                            val baseConfig = remember(
                                 mode,
                                 reverseSearchResults,
                                 bottomSearchBar,
                                 fixedSearchBar,
                                 gestures,
                                 searchBarStyle,
-                                darkSearchBar,
-                                backgroundColor,
-                                lightStatus,
-                                lightNav,
-                                hideStatus,
-                                hideNav,
                                 widgetsOnHomeScreen,
                                 searchBarAutofocus,
-                                wallpaperBlur,
-                                wallpaperBlurRadius,
                             ) {
                                 if (mode == LauncherActivityMode.Assistant) {
                                     val searchComponent = SearchComponent(
@@ -294,7 +288,7 @@ abstract class SharedLauncherActivity(
                                         searchBarStyle = SearchBarStyle.Solid,
                                         searchBarPosition = if (bottomSearchBar) SearchBarPosition.Bottom else SearchBarPosition.Top,
                                         finishOnBack = true,
-                                        backgroundColor = backgroundColor,
+                                        backgroundColor = Color.Unspecified,
                                     )
                                 } else {
                                     val searchComponent = SearchComponent(
@@ -448,19 +442,27 @@ abstract class SharedLauncherActivity(
                                         fixedSearchBar = fixedSearchBar,
                                         searchBarStyle = searchBarStyle,
                                         searchBarPosition = if (bottomSearchBar) SearchBarPosition.Bottom else SearchBarPosition.Top,
-                                        darkStatusBarIcons = lightStatus,
-                                        darkNavBarIcons = lightNav,
-                                        backgroundColor = backgroundColor,
-                                        showStatusBar = !hideStatus,
-                                        showNavBar = !hideNav,
-                                        darkSearchBar = darkSearchBar,
-                                        wallpaperBlurRadius = if (wallpaperBlur) wallpaperBlurRadius.dp else 0.dp,
+                                        backgroundColor = Color.Unspecified,
                                     )
 
                                     if (config.isUseless()) config.copy(
                                         homeComponent = SecretComponent,
                                     ) else config
                                 }
+                            }
+
+                            val config = if (mode == LauncherActivityMode.Assistant) {
+                                baseConfig.copy(backgroundColor = backgroundColor)
+                            } else {
+                                baseConfig.copy(
+                                    darkStatusBarIcons = lightStatus,
+                                    darkNavBarIcons = lightNav,
+                                    backgroundColor = backgroundColor,
+                                    showStatusBar = !hideStatus,
+                                    showNavBar = !hideNav,
+                                    darkSearchBar = darkSearchBar,
+                                    wallpaperBlurRadius = if (wallpaperBlur) wallpaperBlurRadius.dp else 0.dp,
+                                )
                             }
 
                             val openNiagara = { trigger: NiagaraTrigger ->

@@ -23,7 +23,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
@@ -73,14 +72,7 @@ internal class AppRepositoryImpl(
             }
 
             override fun onPackageChanged(packageName: String, user: UserHandle) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.removeAll { packageName == it.componentName.packageName && it.user == user }
-                        apps.addAll(getApplications(packageName, user))
-                        installedApps.value = apps
-                    }
-                }
+                scope.launch { reloadPackages(setOf(packageName), user) }
             }
 
             override fun onPackagesAvailable(
@@ -88,25 +80,11 @@ internal class AppRepositoryImpl(
                 user: UserHandle,
                 replacing: Boolean
             ) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        for (packageName in packageNames) {
-                            apps.addAll(getApplications(packageName, user))
-                        }
-                        installedApps.value = apps
-                    }
-                }
+                scope.launch { reloadPackages(packageNames.toSet(), user) }
             }
 
             override fun onPackageAdded(packageName: String, user: UserHandle) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.addAll(getApplications(packageName, user))
-                        installedApps.value = apps
-                    }
-                }
+                scope.launch { reloadPackages(setOf(packageName), user) }
             }
 
             override fun onPackageRemoved(packageName: String, user: UserHandle) {
@@ -169,8 +147,10 @@ internal class AppRepositoryImpl(
         scope.launch {
             profiles.runningFold<List<Profile>, Pair<List<Profile>?, List<Profile>?>>(null to null) { acc, value ->
                 acc.second to value
-            }.collectLatest { (prev, curr) ->
-                if (curr == null) return@collectLatest
+            }.collect { (prev, curr) ->
+                // collect, not collectLatest: a cancelled load would leave its profile
+                // without apps, because the next step only looks at what changed since then.
+                if (curr == null) return@collect
                 if (prev == null) {
                     curr.forEach { addProfile(it) }
                 } else {
@@ -183,21 +163,36 @@ internal class AppRepositoryImpl(
         }
     }
 
+    /**
+     * Replaces the apps of [packageNames] with their current state. The old entries are always
+     * removed first: the system can report a package that is already listed (an update, or an
+     * install while the list was loading) and a duplicated app breaks the app grid.
+     */
+    private suspend fun reloadPackages(packageNames: Set<String>, user: UserHandle) {
+        mutex.withLock {
+            val apps = installedApps.value.toMutableList()
+            apps.removeAll { it.componentName.packageName in packageNames && it.user == user }
+            for (packageName in packageNames) {
+                apps.addAll(getApplications(packageName, user))
+            }
+            installedApps.value = apps
+        }
+    }
+
     private suspend fun addProfile(profile: Profile) {
         mutex.withLock {
             val apps = installedApps.value.toMutableList()
+            apps.removeAll { it.user == profile.userHandle }
             apps.addAll(getApplications(null, profile.userHandle))
             installedApps.value = apps
         }
     }
 
-    private fun removeProfile(profile: Profile) {
-        scope.launch {
-            mutex.withLock {
-                val apps = installedApps.value.toMutableList()
-                apps.removeAll { it.user == profile.userHandle }
-                installedApps.value = apps
-            }
+    private suspend fun removeProfile(profile: Profile) {
+        mutex.withLock {
+            val apps = installedApps.value.toMutableList()
+            apps.removeAll { it.user == profile.userHandle }
+            installedApps.value = apps
         }
     }
 

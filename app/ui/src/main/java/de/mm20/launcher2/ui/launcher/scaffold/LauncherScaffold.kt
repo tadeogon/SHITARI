@@ -46,8 +46,8 @@ import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.waterfall
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -66,15 +66,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -86,6 +86,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -203,6 +204,16 @@ internal data class ScaffoldConfiguration(
     )
 
     /**
+     * The pages and gestures of this configuration, without colors and other looks.
+     * As long as this doesn't change, an open page stays open.
+     */
+    val structure: List<Any?>
+        get() = listOf(
+            homeComponent, searchComponent, swipeUp, swipeDown, swipeLeft, swipeRight,
+            doubleTap, longPress, homeButton, searchBarPosition,
+        )
+
+    /**
      * Returns true if the given config prevents the user from accessing search or settings,
      * so that the user is locked out and the launcher is soft-bricked
      */
@@ -245,7 +256,8 @@ enum class Gesture(val orientation: Orientation?) {
 }
 
 internal class LauncherScaffoldState(
-    private val config: ScaffoldConfiguration,
+    // Not called "config": property initializers would read this one, which never changes.
+    initialConfig: ScaffoldConfiguration,
     val size: Size,
     private val touchSlop: Float,
     /**
@@ -264,6 +276,11 @@ internal class LauncherScaffoldState(
     initialIsLocked: Boolean = false,
     initialIsSearchBarHidden: Boolean = false,
 ) {
+    /**
+     * May only be replaced by a config with the same [ScaffoldConfiguration.structure].
+     */
+    var config by mutableStateOf(initialConfig)
+
     var onSearchRequested: ((NiagaraTrigger) -> Unit)? = null
 
     /**
@@ -739,7 +756,7 @@ internal class LauncherScaffoldState(
         val anim = currentAnimation ?: return
 
         when (gesture) {
-            Gesture.TapSearchBar, Gesture.DoubleTap, Gesture.LongPress -> {
+            Gesture.TapSearchBar, Gesture.DoubleTap, Gesture.LongPress, Gesture.HomeButton -> {
                 currentOffset3D = Offset3D(z = progress)
             }
 
@@ -1090,7 +1107,7 @@ internal fun LauncherScaffold(
 
         val state =
             rememberSaveable(
-                widthPx, heightPx, touchSlop, rubberbandThreshold, minFlingVelocity, config,
+                widthPx, heightPx, touchSlop, rubberbandThreshold, minFlingVelocity, config.structure,
                 saver = listSaver(
                     save = {
                         listOf(
@@ -1101,7 +1118,7 @@ internal fun LauncherScaffold(
                     },
                     restore = {
                         LauncherScaffoldState(
-                            config = config,
+                            initialConfig = config,
                             size = Size(widthPx, heightPx),
                             touchSlop = touchSlop,
                             rubberbandThreshold = rubberbandThreshold,
@@ -1118,7 +1135,7 @@ internal fun LauncherScaffold(
                 )
             ) {
                 LauncherScaffoldState(
-                    config = config,
+                    initialConfig = config,
                     size = Size(widthPx, heightPx),
                     touchSlop = touchSlop,
                     rubberbandThreshold = rubberbandThreshold,
@@ -1131,6 +1148,7 @@ internal fun LauncherScaffold(
             }
 
         SideEffect {
+            state.config = config
             state.onSearchRequested = onSearchRequested?.let { request ->
                 { trigger ->
                     scope.launch {
@@ -1162,20 +1180,28 @@ internal fun LauncherScaffold(
             else 104.dp
         )
 
-        val isFilterBarVisible =
-            (state.currentProgress == 1f && state.currentComponent is SearchComponent ||
-                    state.currentProgress == 0f && config.homeComponent is SearchComponent) &&
-                    filterBar && WindowInsets.isImeVisible
+        // derivedStateOf: reading the progress directly would recompose the whole
+        // scaffold on every frame of a gesture.
+        val isSearchSettled by remember(state) {
+            derivedStateOf {
+                state.currentProgress == 1f && state.currentComponent is SearchComponent ||
+                        state.currentProgress == 0f && state.config.homeComponent is SearchComponent
+            }
+        }
+        val isFilterBarVisible = isSearchSettled && filterBar && WindowInsets.isImeVisible
 
+        // Only follow the keyboard frame by frame while there is a filter bar to move.
+        val imeProgress = if (isFilterBarVisible) {
+            val imeCurrent = WindowInsets.ime.getBottom(density).toFloat()
+            val imeSource = WindowInsets.imeAnimationSource.getBottom(density).toFloat()
+            val imeTarget = WindowInsets.imeAnimationTarget.getBottom(density).toFloat()
+            (imeCurrent / (imeSource - imeTarget).absoluteValue
+                .coerceAtLeast(imeCurrent)
+                .coerceAtLeast(1f))
+                .coerceIn(0f, 1f)
+        } else 0f
 
-        val imeCurrent = WindowInsets.ime.getBottom(LocalDensity.current).toFloat()
-        val imeSource = WindowInsets.imeAnimationSource.getBottom(LocalDensity.current).toFloat()
-        val imeTarget = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current).toFloat()
-        val imeProgress = (imeCurrent /
-                (imeSource - imeTarget).absoluteValue.coerceAtLeast(imeCurrent))
-            .coerceIn(0f, 1f)
-
-        val filterBarHeight by animateDpAsState(if (isFilterBarVisible) imeProgress * 50.dp else 0.dp)
+        val filterBarHeight by animateDpAsState(imeProgress * 50.dp)
 
         LaunchedEffect(state) {
             config.homeComponent.onPreActivate(state)
@@ -1239,7 +1265,10 @@ internal fun LauncherScaffold(
             WallpaperBlur { (maxRadius * state.currentProgress).toInt() }
         }
 
-        if (!config.finishOnBack || state.currentProgress > 0) {
+        val canGoBack by remember(state) {
+            derivedStateOf { !state.config.finishOnBack || state.currentProgress > 0f }
+        }
+        if (canGoBack) {
             PredictiveBackHandler {
                 try {
                     state.lock()
@@ -1592,7 +1621,7 @@ private fun SecondaryPage(
     insets: PaddingValues,
 ) {
 
-    val components = remember(config) {
+    val components = remember(config.structure) {
         setOfNotNull(
             config.swipeUp?.component,
             config.swipeDown?.component,
@@ -1605,7 +1634,7 @@ private fun SecondaryPage(
         )
     }
 
-    val composables = remember(config) {
+    val composables = remember(components) {
         components.associateWith {
             movableContentOf<Modifier, PaddingValues, LauncherScaffoldState> { modifier, insets, state ->
                 it.Component(
@@ -1626,6 +1655,7 @@ private fun SecondaryPage(
             .secondaryPageAnimation(
                 state,
                 config.backgroundColor.copy(alpha = MaterialTheme.transparency.background),
+                MaterialTheme.shapes.extraLarge,
             )
         val composable = composables[component]
 
@@ -1702,16 +1732,23 @@ private fun Modifier.homePageAnimation(
 private fun Modifier.secondaryPageAnimation(
     state: LauncherScaffoldState,
     backgroundColor: Color,
+    shape: CornerBasedShape,
 ): Modifier {
     val dir = state.currentGesture ?: return this
     val component = state.currentComponent ?: return this
 
-    val background =
-        if (component.drawBackground) backgroundColor.copy(alpha = backgroundColor.alpha * state.currentProgress) else Color.Transparent
+    // The progress is only read while drawing, so that a gesture doesn't recompose the page.
+    val background = if (component.drawBackground) {
+        Modifier.drawBehind {
+            drawRect(
+                backgroundColor,
+                alpha = state.currentProgress.coerceIn(0f, 1f),
+            )
+        }
+    } else Modifier
 
     if (state.currentAnimation == ScaffoldAnimation.Rubberband) {
-        return this then Modifier
-            .background(background)
+        return this then background
             .graphicsLayer {
                 translationX =
                     if (dir.orientation == Orientation.Horizontal) state.currentOffset.x else 0f
@@ -1728,8 +1765,7 @@ private fun Modifier.secondaryPageAnimation(
 
     }
     if (state.currentAnimation == ScaffoldAnimation.ZoomIn) {
-        return this then Modifier
-            .background(background)
+        return this then background
             .graphicsLayer {
                 scaleX = 1f - ((1f - state.currentProgress) * 0.03f)
                 scaleY = 1f - ((1f - state.currentProgress) * 0.03f)
@@ -1753,35 +1789,26 @@ private fun Modifier.secondaryPageAnimation(
                 y = if (state.currentGesture?.orientation == Orientation.Vertical) state.currentOffset.y.toInt() else 0
             )
         }
-        .composed {
-            val shape = MaterialTheme.shapes.extraLarge.let {
-                if (state.currentProgress < 0.95f) {
-                    it
-                } else {
-                    val density = LocalDensity.current
-                    val p = 1f - ((state.currentProgress - 0.95f) * 20f).coerceIn(0f, 1f)
-                    if (it is CutCornerShape) {
-                        CutCornerShape(
-                            topStart = it.topStart.toPx(state.size, density) * p,
-                            topEnd = it.topEnd.toPx(state.size, density) * p,
-                            bottomEnd = it.bottomEnd.toPx(state.size, density) * p,
-                            bottomStart = it.bottomStart.toPx(state.size, density) * p,
-                        )
-                    } else {
-                        RoundedCornerShape(
-                            topStart = it.topStart.toPx(state.size, density) * p,
-                            topEnd = it.topEnd.toPx(state.size, density) * p,
-                            bottomEnd = it.bottomEnd.toPx(state.size, density) * p,
-                            bottomStart = it.bottomStart.toPx(state.size, density) * p,
-                        )
-                    }
-                }
-            }
+        .graphicsLayer {
+            // Rounded while the page moves, square once it covers the screen.
+            val p = 1f - ((state.currentProgress - 0.95f) * 20f).coerceIn(0f, 1f)
+            clip = p > 0f
+            this.shape = if (p > 0f) shape.scaled(p, size, this) else RectangleShape
+        } then background
+}
 
-            Modifier
-                .background(background, shape)
-                .clip(shape)
-        }
+/**
+ * This shape with its corners multiplied by [factor].
+ */
+private fun CornerBasedShape.scaled(factor: Float, size: Size, density: Density): Shape {
+    if (factor == 1f) return this
+    fun CornerSize.scaled() = CornerSize(toPx(size, density) * factor)
+    return copy(
+        topStart = topStart.scaled(),
+        topEnd = topEnd.scaled(),
+        bottomEnd = bottomEnd.scaled(),
+        bottomStart = bottomStart.scaled(),
+    )
 }
 
 private fun Modifier.searchBarAnimation(
@@ -1794,27 +1821,24 @@ private fun Modifier.searchBarAnimation(
     val component = state.currentComponent
     val anim = state.currentAnimation
 
-    val progress = if (anim == ScaffoldAnimation.Rubberband) {
-        (state.currentProgress * 2f).coerceAtMost(1f)
-    } else {
-        state.currentProgress
-    }
-
-    val systemBarInset =
-        if (config.searchBarPosition == SearchBarPosition.Top) insets.calculateTopPadding() else insets.calculateBottomPadding()
-
-    val offset = if (config.searchBarStyle == SearchBarStyle.Hidden) {
-        offsetFactor * (1 - progress).pow(2) * (128.dp + systemBarInset)
-    } else {
-        0.dp
-    }
-
-    val modifier =
-        if (component?.showSearchBar == false && config.searchBarStyle == SearchBarStyle.Hidden) {
-            Modifier.alpha(0f)
-        } else {
-            Modifier.offset(y = offset)
+    val modifier = when {
+        config.searchBarStyle != SearchBarStyle.Hidden -> Modifier
+        component?.showSearchBar == false -> Modifier.alpha(0f)
+        else -> Modifier.offset {
+            val progress = if (anim == ScaffoldAnimation.Rubberband) {
+                (state.currentProgress * 2f).coerceAtMost(1f)
+            } else {
+                state.currentProgress
+            }
+            val systemBarInset =
+                if (config.searchBarPosition == SearchBarPosition.Top) insets.calculateTopPadding()
+                else insets.calculateBottomPadding()
+            IntOffset(
+                x = 0,
+                y = (offsetFactor * (1 - progress).pow(2) * (128.dp + systemBarInset)).roundToPx(),
+            )
         }
+    }
 
     return this then (component?.searchBarModifier(state, modifier)
         ?: modifier) then Modifier.padding(insets)
