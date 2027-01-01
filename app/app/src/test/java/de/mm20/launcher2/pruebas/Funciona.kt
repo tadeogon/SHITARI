@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeDown
@@ -30,6 +31,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.PuenteRobolectric
 import org.robolectric.shadows.ShadowLauncherApps
 import kotlin.random.Random
 
@@ -185,6 +187,69 @@ class Funciona : PruebaDePantalla() {
         regla.onAllNodes(hasSetTextAction()).onFirst().performTextInput("telefono")
         avanzar(1500)
         regla.onAllNodes(hasText("Teléfono")).onFirst().assertIsDisplayed()
+    }
+
+    /** Al cambiar los resultados, ninguna casilla puede mostrar ni un cuadro el ícono de otra app. */
+    @Test
+    fun cadaNombreTieneSuIconoMientrasSeEscribe() {
+        abrirInicio()
+        abrirCajon()
+        val nombres = appsFalsas.map { it.nombre }
+
+        /** Nombre a la vista -> color promedio de su ícono. */
+        fun iconos(): Map<String, List<Int>> {
+            // Primero los nombres: leerlos puede terminar de acomodar la pantalla.
+            fun lugares() = nombres.associateWith { nombre ->
+                regla.onAllNodes(hasText(nombre)).fetchSemanticsNodes()
+                    .map { it.boundsInRoot }.singleOrNull { it.height > 0 && it.left >= 0 }
+            }
+            val lugares = lugares()
+            val pantalla = PuenteRobolectric.dibujar(actividad.window.decorView)
+            if (lugares() != lugares) return emptyMap()
+            val densidad = app.resources.displayMetrics.density
+            return nombres.mapNotNull { nombre ->
+                val b = lugares[nombre] ?: return@mapNotNull null
+                val x = b.center.x.toInt()
+                val y = (b.top + 28 * densidad).toInt()
+                val r = (14 * densidad).toInt()
+                if (y - r < 0 || y + r >= pantalla.height || x + r >= pantalla.width) return@mapNotNull null
+                val puntos = (-r..r step 4).flatMap { dx -> (-r..r step 4).map { dy -> pantalla.getPixel(x + dx, y + dy) } }
+                nombre to listOf(
+                    puntos.sumOf { android.graphics.Color.red(it) } / puntos.size,
+                    puntos.sumOf { android.graphics.Color.green(it) } / puntos.size,
+                    puntos.sumOf { android.graphics.Color.blue(it) } / puntos.size,
+                )
+            }.toMap()
+        }
+        fun List<Int>.lejosDe(otro: List<Int>) = zip(otro).sumOf { (a, b) -> kotlin.math.abs(a - b) }
+
+        val barra = regla.onAllNodes(hasSetTextAction()).onFirst()
+        barra.performTextReplacement("a")
+        avanzar(2000)
+        val propios = iconos().toMutableMap()
+        barra.performTextReplacement("e")
+        avanzar(2000)
+        propios += iconos()
+
+        val cambiados = mutableSetOf<String>()
+        var revisados = 0
+        for (texto in listOf("a", "e", "m", "e", "a")) {
+            barra.performTextReplacement(texto)
+            repeat(25) { cuadro ->
+                avanzar(16)
+                for ((nombre, color) in iconos()) {
+                    val propio = propios[nombre] ?: continue
+                    revisados++
+                    val ajeno = propios.filterKeys { it != nombre }.minBy { color.lejosDe(it.value) }
+                    if (color.lejosDe(propio) > 60 && color.lejosDe(ajeno.value) < 6) {
+                        cambiados += "'$texto' cuadro $cuadro: $nombre con el ícono de ${ajeno.key}"
+                    }
+                }
+            }
+        }
+        println("ICONOS revisados: $revisados, cambiados: ${cambiados.size}")
+        assertTrue("Se revisaron pocos: $revisados", revisados > 100)
+        assertTrue(cambiados.joinToString("\n"), cambiados.isEmpty())
     }
 
     /** Dibuja cada letra con pulso tembloroso y revisa que la reconozca. */

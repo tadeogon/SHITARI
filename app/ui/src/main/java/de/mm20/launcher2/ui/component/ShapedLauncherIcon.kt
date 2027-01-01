@@ -120,7 +120,8 @@ fun ShapedLauncherIcon(
         bgTone = if (LocalDarkTheme.current) 30 else 90,
     )
 
-    var currentBitmap by remember {
+    // Keyed: the bitmap of the previous icon must never be shown for the new one.
+    var currentBitmap by remember(currentIcon) {
         mutableStateOf(currentIcon?.getCachedBitmap(renderSettings))
     }
 
