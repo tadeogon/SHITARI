@@ -166,6 +166,8 @@ abstract class PruebaDePantalla {
     /** Como el gesto de inicio con SHITARI ya a la vista: pausa, aviso nuevo y vuelta. */
     protected fun tocarInicio() {
         escenario!!.moveToState(Lifecycle.State.STARTED)
+        // Con el celu exigido, Android tarda en avisar.
+        Thread.sleep(100)
         escenario!!.onActivity {
             InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(
                 it, Intent(app, LauncherActivity::class.java)

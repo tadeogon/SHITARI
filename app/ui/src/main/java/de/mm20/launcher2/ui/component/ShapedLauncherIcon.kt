@@ -124,7 +124,8 @@ fun ShapedLauncherIcon(
     val edgeColor = if (LocalDarkTheme.current) Color.White.copy(alpha = 0.10f)
     else Color.Black.copy(alpha = 0.10f)
 
-    var currentBitmap by remember {
+    // Keyed: the bitmap of the previous icon must never be shown for the new one.
+    var currentBitmap by remember(currentIcon) {
         mutableStateOf(currentIcon?.getCachedBitmap(renderSettings))
     }
 

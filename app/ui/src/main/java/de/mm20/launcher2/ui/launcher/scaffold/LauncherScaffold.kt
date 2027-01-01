@@ -1235,7 +1235,7 @@ internal fun LauncherScaffold(
 
             lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 try {
-                    if (activity.pauseTime > 0L && System.currentTimeMillis() - activity.pauseTime < 50L && activity.isNewIntent) {
+                    if (activity.pauseTime > 0L && System.currentTimeMillis() - activity.pauseTime < HomePressWindow && activity.isNewIntent) {
                         if (!state.isLocked) {
                             if (state.currentProgress > 0f) {
                                 state.onPredictiveBackEnd()
@@ -1858,3 +1858,9 @@ private fun Modifier.searchBarAnimation(
     return this then (component?.searchBarModifier(state, modifier)
         ?: modifier) then Modifier.padding(insets)
 }
+
+/**
+ * Pressing home on the launcher itself pauses and resumes it right away. This is the longest pause,
+ * in ms, that still counts as that: a busy phone can take well over 50 ms.
+ */
+private const val HomePressWindow = 300L

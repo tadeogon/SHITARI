@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.search
 
+import androidx.compose.runtime.key
 import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedContent
@@ -276,7 +277,10 @@ fun SearchColumn(
                     val topApp = viewModel.topApp.value.takeIf { !isSearchEmpty && showBestMatch }
                     if (topApp != null) {
                         item(key = "best-match", contentType = "best-match") {
-                            BestMatch(topApp, Modifier.padding(bottom = 8.dp))
+                            // Sin la clave, el ícono de la app anterior queda un cuadro de más.
+                            key(topApp.key) {
+                                BestMatch(topApp, Modifier.padding(bottom = 8.dp))
+                            }
                         }
                     }
                     AppResults(
