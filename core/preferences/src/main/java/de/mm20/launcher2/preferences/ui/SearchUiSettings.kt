@@ -90,6 +90,40 @@ class SearchUiSettings internal constructor(
         }
     }
 
+    val niagaraAlphabetLeft
+        get() = launcherDataStore.data.map { it.niagaraAlphabetLeft }.distinctUntilChanged()
+
+    fun setNiagaraAlphabetLeft(left: Boolean) {
+        launcherDataStore.update {
+            it.copy(niagaraAlphabetLeft = left)
+        }
+    }
+
+    val niagaraLetterPreview
+        get() = launcherDataStore.data.map { it.niagaraLetterPreview }.distinctUntilChanged()
+
+    fun setNiagaraLetterPreview(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(niagaraLetterPreview = enabled)
+        }
+    }
+
+    val niagaraFrequentApps
+        get() = launcherDataStore.data.map { it.niagaraFrequentApps }.distinctUntilChanged()
+
+    fun setNiagaraFrequentApps(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(niagaraFrequentApps = enabled)
+        }
+    }
+
+    val bestMatchCard
+        get() = launcherDataStore.data.map { it.searchBestMatchCard }.distinctUntilChanged()
+
+    fun setBestMatchCard(enabled: Boolean) {
+        launcherDataStore.update { it.copy(searchBestMatchCard = enabled) }
+    }
+
     val appDrawerGrouping
         get() = launcherDataStore.data.map { it.appDrawerGrouping }.distinctUntilChanged()
 

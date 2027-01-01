@@ -6,6 +6,7 @@ import android.provider.CalendarContract
 import androidx.core.database.getStringOrNull
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.search.CalendarEvent
+import de.mm20.launcher2.search.LooseLike
 import de.mm20.launcher2.search.calendar.CalendarListType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,7 +45,7 @@ class AndroidCalendarProvider(
             if (query != null) selection.add("${CalendarContract.Instances.TITLE} LIKE ?")
             if (excludedCalendars.isNotEmpty()) selection.add("${CalendarContract.Instances.CALENDAR_ID} NOT IN (${excludedCalendars.joinToString()})")
             if (excludeAllDayEvents) selection.add("${CalendarContract.Instances.ALL_DAY} = 0")
-            val selArgs = if (query != null) arrayOf("%$query%") else null
+            val selArgs = if (query != null) arrayOf("%${LooseLike.pattern(query)}%") else null
             val sort = "${CalendarContract.Instances.BEGIN} ASC"
             val cursor = context.contentResolver.query(
                 uri,
@@ -53,27 +54,9 @@ class AndroidCalendarProvider(
                 selArgs,
                 sort
             ) ?: return@withContext mutableListOf()
-            val proj = arrayOf(
-                CalendarContract.Attendees.EVENT_ID,
-                CalendarContract.Attendees.ATTENDEE_NAME,
-                CalendarContract.Attendees.ATTENDEE_EMAIL
-            )
-            val s = "${CalendarContract.Attendees.ATTENDEE_NAME} COLLATE NOCASE ASC"
             while (cursor.moveToNext()) {
-                val sel = "${CalendarContract.Attendees.EVENT_ID} = ${cursor.getLong(0)}"
-                val cur = context.contentResolver.query(
-                    CalendarContract.Attendees.CONTENT_URI,
-                    proj, sel, null, s
-                ) ?: return@withContext mutableListOf()
-                val attendees = mutableListOf<String>()
-                while (cur.moveToNext()) {
-                    attendees.add(
-                        cur.getStringOrNull(1).takeUnless { it.isNullOrBlank() }
-                            ?: cur.getStringOrNull(2)
-                            ?: continue
-                    )
-                }
-                cur.close()
+                val label = cursor.getStringOrNull(1) ?: continue
+                if (query != null && !LooseLike.matches(label, query)) continue
                 val allday = cursor.getInt(4) > 0
                 val begin = cursor.getLong(2)
 
@@ -83,14 +66,14 @@ class AndroidCalendarProvider(
                     0
                 }
                 val event = AndroidCalendarEvent(
-                    label = cursor.getStringOrNull(1) ?: continue,
+                    label = label,
                     id = cursor.getLong(0),
                     color = cursor.getInt(5),
                     startTime = begin - tzOffset,
                     endTime = cursor.getLong(3) - tzOffset - if (allday) 1 else 0,
                     allDay = allday,
                     location = cursor.getStringOrNull(6) ?: "",
-                    attendees = attendees,
+                    attendees = emptyList(),
                     description = cursor.getStringOrNull(8)
                         ?: "",
                     calendarId = cursor.getLong(7),
@@ -99,10 +82,40 @@ class AndroidCalendarProvider(
                 results.add(event)
             }
             cursor.close()
-            return@withContext results
+            val attendees = getAttendees(results.map { it.id }.distinct())
+            return@withContext results.map { it.copy(attendees = attendees[it.id] ?: emptyList()) }
         }
 
         return results
+    }
+
+    /**
+     * The attendees of all these events, by event id. One query for all of them: a daily meeting
+     * has one instance per day, and asking for each one made the search and the widget slow.
+     */
+    private fun getAttendees(eventIds: List<Long>): Map<Long, List<String>> {
+        val attendees = mutableMapOf<Long, MutableList<String>>()
+        for (ids in eventIds.chunked(500)) {
+            context.contentResolver.query(
+                CalendarContract.Attendees.CONTENT_URI,
+                arrayOf(
+                    CalendarContract.Attendees.EVENT_ID,
+                    CalendarContract.Attendees.ATTENDEE_NAME,
+                    CalendarContract.Attendees.ATTENDEE_EMAIL
+                ),
+                "${CalendarContract.Attendees.EVENT_ID} IN (${ids.joinToString()})",
+                null,
+                "${CalendarContract.Attendees.ATTENDEE_NAME} COLLATE NOCASE ASC"
+            )?.use {
+                while (it.moveToNext()) {
+                    val name = it.getStringOrNull(1).takeUnless { it.isNullOrBlank() }
+                        ?: it.getStringOrNull(2)
+                        ?: continue
+                    attendees.getOrPut(it.getLong(0)) { mutableListOf() }.add(name)
+                }
+            }
+        }
+        return attendees
     }
 
     suspend fun get(id: Long): CalendarEvent? = withContext(Dispatchers.IO) {

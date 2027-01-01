@@ -52,6 +52,7 @@ import kotlinx.serialization.Serializable
 import java.text.DecimalFormat
 import java.util.UUID
 import kotlin.math.round
+import de.mm20.launcher2.ui.theme.card
 
 @Serializable
 data class TransparencySchemeSettingsRoute(
@@ -115,19 +116,19 @@ fun TransparencySchemeSettingsScreen(themeId: UUID) {
             PreferenceCategory {
                 TransparenciesPreview(theme!!)
                 TransparencyPreference(
-                    title = "Background",
+                    title = stringResource(R.string.transparency_background),
                     value = theme!!.background,
                     defaultValue = 0.85f,
                     onValueChange = { viewModel.updateTransparencies(theme!!.copy(background = it)) }
                 )
                 TransparencyPreference(
-                    title = "Surface",
+                    title = stringResource(R.string.transparency_surface),
                     value = theme!!.surface,
                     defaultValue = 1f,
                     onValueChange = { viewModel.updateTransparencies(theme!!.copy(surface = it)) }
                 )
                 TransparencyPreference(
-                    title = "Elevated Surface",
+                    title = stringResource(R.string.transparency_elevated_surface),
                     value = theme!!.elevatedSurface,
                     defaultValue = 1f,
                     onValueChange = { viewModel.updateTransparencies(theme!!.copy(elevatedSurface = it)) }
@@ -232,7 +233,7 @@ private fun TransparencyPreference(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .background(MaterialTheme.colorScheme.card)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

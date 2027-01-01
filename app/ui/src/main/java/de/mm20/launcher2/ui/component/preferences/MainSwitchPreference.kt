@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import de.mm20.launcher2.ui.ktx.animateShapeAsState
+import de.mm20.launcher2.ui.theme.card
 
 @Composable
 fun MainSwitchPreference(
@@ -20,16 +20,13 @@ fun MainSwitchPreference(
     onValueChanged: (Boolean) -> Unit,
     enabled: Boolean = true,
 ) {
-    val shape by animateShapeAsState(
-        if (value) MaterialTheme.shapes.small else MaterialTheme.shapes.large,
-        MaterialTheme.motionScheme.fastSpatialSpec(),
-    )
+    val shape = MaterialTheme.shapes.medium
     val backgroundColor by animateColorAsState(
-        if (value) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+        if (value) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.card,
         MaterialTheme.motionScheme.fastEffectsSpec(),
     )
     val contentColor by animateColorAsState(
-        if (value) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+        if (value) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         MaterialTheme.motionScheme.fastEffectsSpec(),
     )
     Box(

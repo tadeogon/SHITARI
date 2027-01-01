@@ -10,7 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import java.io.File
 
 
-private val fontCache = LruCache<String, FontFamily>(20)
+private val fontCache = LruCache<String, FontFamily>(64)
 
 internal fun createVariableFontFamily(@FontRes resId: Int, settings: Map<String, Float>): FontFamily {
     val cacheKey = "0.$resId/${settings.entries.joinToString(separator = ",") { "${it.key}=${it.value}" }}"
@@ -31,7 +31,7 @@ internal fun createVariableFontFamily(@FontRes resId: Int, settings: Map<String,
 
 private fun createVariableFontFamily(@FontRes resId: Int, vararg settings: FontVariation.Setting): FontFamily {
     val fonts = mutableListOf<Font>()
-    for (weight in 100..900 step 100) {
+    for (weight in 100..900 step 50) {
         fonts += Font(
             resId = resId,
             weight = FontWeight(weight),

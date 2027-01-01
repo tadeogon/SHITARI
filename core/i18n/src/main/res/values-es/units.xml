@@ -184,7 +184,7 @@
         <item quantity="other">mebibytes</item>
     </plurals>
     <plurals name="unit_gibibyte">
-        <item quantity="one">gibiyte</item>
+        <item quantity="one">gibibyte</item>
         <item quantity="many">gibibytes</item>
         <item quantity="other">gibibytes</item>
     </plurals>
@@ -350,9 +350,9 @@
     <string name="unit_cubic_millimeter_symbol">mm³</string>
     <string name="unit_cubic_foot_symbol">cu ft</string>
     <plurals name="unit_cubic_meter">
-        <item quantity="one">metro cubico</item>
-        <item quantity="many">metros cubicos</item>
-        <item quantity="other">metros cubicos</item>
+        <item quantity="one">metro cúbico</item>
+        <item quantity="many">metros cúbicos</item>
+        <item quantity="other">metros cúbicos</item>
     </plurals>
     <plurals name="unit_milliliter">
         <item quantity="one">mililitro</item>

@@ -74,6 +74,7 @@ import java.util.UUID
 import kotlin.math.max
 import kotlin.math.min
 import de.mm20.launcher2.themes.shapes.Shape as ThemeShape
+import de.mm20.launcher2.ui.theme.card
 
 @Serializable
 data class ShapeSchemeSettingsRoute(
@@ -212,7 +213,7 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
                     }
                 }
                 ShapePreference(
-                    title = "Extra small",
+                    title = stringResource(R.string.shape_extra_small),
                     shape = theme!!.extraSmall,
                     baseShape = baseShape,
                     factor = 1f / 3f,
@@ -238,7 +239,7 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
                     )
                 }
                 ShapePreference(
-                    title = "Small",
+                    title = stringResource(R.string.shape_small),
                     shape = theme!!.small,
                     baseShape = baseShape,
                     factor = 2f / 3f,
@@ -273,7 +274,7 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
                     }
                 }
                 ShapePreference(
-                    title = "Medium",
+                    title = stringResource(R.string.shape_medium),
                     shape = theme!!.medium,
                     baseShape = baseShape,
                     factor = 1f,
@@ -295,7 +296,7 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
                     }
                 }
                 ShapePreference(
-                    title = "Large",
+                    title = stringResource(R.string.shape_large),
                     shape = theme!!.large,
                     baseShape = baseShape,
                     factor = 4f / 3f,
@@ -310,7 +311,7 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
         item {
             PreferenceCategory {
                 ShapePreference(
-                    title = "Large increased",
+                    title = stringResource(R.string.shape_large_increased),
                     shape = theme!!.largeIncreased,
                     baseShape = baseShape,
                     factor = 5f / 3f,
@@ -344,7 +345,7 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
                     }
                 }
                 ShapePreference(
-                    title = "Extra large",
+                    title = stringResource(R.string.shape_extra_large),
                     shape = theme!!.extraLarge,
                     baseShape = baseShape,
                     factor = 7f / 3f,
@@ -359,7 +360,7 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
         item {
             PreferenceCategory {
                 ShapePreference(
-                    title = "Extra large increased",
+                    title = stringResource(R.string.shape_extra_large_increased),
                     shape = theme!!.extraLargeIncreased,
                     baseShape = baseShape,
                     factor = 8f / 3f,
@@ -374,7 +375,7 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
         item {
             PreferenceCategory {
                 ShapePreference(
-                    title = "Extra extra large",
+                    title = stringResource(R.string.shape_extra_extra_large),
                     shape = theme!!.extraExtraLarge,
                     baseShape = baseShape,
                     factor = 12f / 3f,
@@ -414,7 +415,7 @@ fun ShapePreference(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .background(MaterialTheme.colorScheme.card)
             .clickable(
                 onClick = { showDialog = true },
             )

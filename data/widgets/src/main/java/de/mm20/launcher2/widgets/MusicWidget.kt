@@ -8,7 +8,9 @@ import java.util.UUID
 
 @Serializable
 data class MusicWidgetConfig(
-    val interactiveProgressBar: Boolean = false
+    val interactiveProgressBar: Boolean = false,
+    /** Teñir la tarjeta con el color de la tapa del disco. */
+    val coverColor: Boolean = true,
 )
 
 data class MusicWidget(

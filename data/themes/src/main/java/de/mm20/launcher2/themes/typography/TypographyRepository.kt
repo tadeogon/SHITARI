@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+/** Ancho de la letra en títulos y números grandes. 100 es el normal. */
+private const val BrandWidth = 112f
+
 class TypographyRepository(
     private val context: Context,
     private val database: AppDatabase,
@@ -78,7 +81,7 @@ class TypographyRepository(
             builtIn = true,
             name = "Google Sans",
             fonts = mapOf(
-                "brand" to FontFamily.LauncherDefault(),
+                "brand" to FontFamily.LauncherDefault(mapOf("wdth" to BrandWidth)),
                 "plain" to FontFamily.LauncherDefault(),
             ),
             styles = DefaultTextStyles,
@@ -89,9 +92,9 @@ class TypographyRepository(
         get() = Typography(
             id = RoundedTypographyId,
             builtIn = true,
-            name = "Google Sans (Rounded)",
+            name = context.getString(R.string.typography_name_rounded),
             fonts = mapOf(
-                "brand" to FontFamily.LauncherDefault(mapOf("ROND" to 100f)),
+                "brand" to FontFamily.LauncherDefault(mapOf("ROND" to 100f, "wdth" to BrandWidth)),
                 "plain" to FontFamily.LauncherDefault(mapOf("ROND" to 100f)),
             ),
             styles = DefaultTextStyles,
@@ -103,7 +106,7 @@ class TypographyRepository(
         get() = Typography(
             id = SystemFontId,
             builtIn = true,
-            name = context.getString(R.string.preference_value_system_default),
+            name = context.getString(R.string.typography_name_system),
             fonts = mapOf(
                 "brand" to FontFamily.DeviceHeadline,
                 "plain" to FontFamily.DeviceBody,
@@ -116,7 +119,7 @@ class TypographyRepository(
         get() = Typography(
             id = SerifId,
             builtIn = true,
-            name = "Serif",
+            name = context.getString(R.string.typography_name_serif),
             fonts = mapOf(
                 "brand" to FontFamily.Serif,
                 "plain" to FontFamily.Serif,
@@ -129,7 +132,7 @@ class TypographyRepository(
         get() = Typography(
             id = MonospaceId,
             builtIn = true,
-            name = "Monospace",
+            name = context.getString(R.string.typography_name_monospace),
             fonts = mapOf(
                 "brand" to FontFamily.Monospace,
                 "plain" to FontFamily.Monospace,

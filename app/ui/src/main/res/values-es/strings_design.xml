@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_screen">Tu pantalla</string>
+    <string name="settings_group_use">Cómo la usás</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_entry_look">Color, letra y forma</string>
+    <string name="settings_entry_icons">Íconos y cuadrícula</string>
+    <string name="settings_entry_search">Buscador y cajón de apps</string>
+    <string name="settings_summary_home">Reloj, widgets, buscador y fondo</string>
+    <string name="settings_summary_look">%1$s, %2$s</string>
+    <string name="settings_summary_mode_light">modo claro</string>
+    <string name="settings_summary_mode_dark">modo oscuro</string>
+    <string name="settings_summary_mode_system">claro u oscuro según el celu</string>
+    <string name="settings_summary_icons_list">Apps en lista</string>
+    <string name="settings_summary_drawer_grid">Cajón en cuadrícula</string>
+    <string name="settings_summary_drawer_list">Cajón en lista con abecedario</string>
+    <string name="settings_summary_gestures">Qué hace cada toque y deslizamiento</string>
+    <string name="settings_summary_integrations">Clima, música, calendario y cuentas</string>
+    <string name="settings_summary_plugins">Extensiones instaladas</string>
+    <string name="settings_summary_locale">Idioma, hora y unidades</string>
+    <string name="settings_summary_backup">Guardar o traer tu configuración</string>
+    <string name="settings_summary_debug">Registros y herramientas para ver fallas</string>
+    <plurals name="settings_summary_icons_grid">
+        <item quantity="one">%1$d columna</item>
+        <item quantity="other">%1$d columnas</item>
+    </plurals>
+    <string name="weather_now">Ahora</string>
+    <string name="weather_timeline">Temperatura de las próximas horas</string>
+    <string name="weather_condition_in">%1$s en %2$s</string>
+    <string name="weather_condition_on">%1$s el %2$s</string>
+    <plurals name="weather_condition_at">
+        <item quantity="one">%1$s a la %2$s</item>
+        <item quantity="other">%1$s a las %2$s</item>
+    </plurals>
+    <string name="weather_high_low">Máxima %1$s, mínima %2$s</string>
+    <plurals name="weather_rain_from">
+        <item quantity="one">Lluvia probable desde la %1$s</item>
+        <item quantity="other">Lluvia probable desde las %1$s</item>
+    </plurals>
+    <plurals name="weather_rain_until">
+        <item quantity="one">La lluvia afloja a la %1$s</item>
+        <item quantity="other">La lluvia afloja a las %1$s</item>
+    </plurals>
+    <string name="weather_detail_rain">lluvia %1$s</string>
+    <string name="weather_detail_rain_amount">lluvia %1$s (%2$s)</string>
+    <string name="weather_detail_wind">viento %1$s</string>
+    <string name="weather_detail_wind_from">viento %1$s %2$s</string>
+    <string name="weather_detail_humidity">humedad %1$s</string>
+    <string name="weather_source">Datos de %1$s, %2$s</string>
+    <string name="widget_config_weather_curve">Curva de las próximas horas</string>
+    <string name="widget_config_weather_days">Próximos días</string>
+    <string name="widget_config_weather_details">Viento, humedad y UV</string>
+    <string name="widget_config_music_cover_color">Tarjeta del color de la tapa</string>
+    <string name="preference_best_match">Mejor resultado en grande</string>
+    <string name="preference_best_match_summary">La primera app sale grande y con sus accesos directos</string>
+    <string name="look_mine">Como estaba</string>
+    <string name="look_ink">Tinta</string>
+    <string name="look_poster">Afiche</string>
+    <string name="look_lapacho">Lapacho</string>
+    <string name="look_sigh">Suspiro</string>
+    <string name="look_newspaper">Diario</string>
+    <string name="look_outline">Contorno</string>
+    <string name="look_small">Chiquito</string>
+    <string name="clock_studio_fit">A medida</string>
+    <string name="clock_studio_fit_summary">La hora se estira hasta ocupar todo el ancho</string>
+    <string name="clock_studio_poster">Fecha grande</string>
+    <string name="clock_studio_poster_summary">La fecha también ocupa el ancho, debajo de la hora</string>
+    <string name="preference_animations">Animaciones</string>
+    <string name="preference_animations_system">Como en el celu</string>
+    <string name="preference_animations_always">Siempre</string>
+    <string name="preference_animations_never">Sin animaciones</string>
+    <string name="clock_studio_reset">Restablecer</string>
+</resources>

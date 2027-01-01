@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="typography_name_rounded">Rounded</string>
+    <string name="typography_name_system">System</string>
+    <string name="typography_name_serif">Serif</string>
+    <string name="typography_name_monospace">Monospace</string>
+</resources>

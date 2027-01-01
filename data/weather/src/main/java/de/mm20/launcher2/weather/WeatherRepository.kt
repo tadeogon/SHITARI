@@ -24,7 +24,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.time.Duration
 import java.util.*
-import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 interface WeatherRepository {
     fun getActiveProvider(): Flow<WeatherProviderInfo?>
@@ -78,8 +78,8 @@ internal class WeatherRepositoryImpl(
             }
         }
         scope.launch {
-            settings.collectLatest {
-                val provider =  WeatherProvider.getInstance(it.provider)
+            settings.providerId.collectLatest {
+                val provider = WeatherProvider.getInstance(it)
                 val weatherRequest =
                     PeriodicWorkRequestBuilder<WeatherUpdateWorker>(Duration.ofMillis(provider.getUpdateInterval()))
                         .build()
@@ -89,6 +89,18 @@ internal class WeatherRepositoryImpl(
                 )
                 requestUpdate()
             }
+        }
+        scope.launch {
+            // Every change that needs new data sets lastUpdate to 0. The worker saves the last
+            // location and the update time in these same settings: reacting to those too would
+            // start another download on top of the one that is running.
+            settings
+                .map { it.copy(lastLocation = null, lastUpdate = if (it.lastUpdate == 0L) 0L else 1L) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collectLatest {
+                    if (it.lastUpdate == 0L) requestUpdate()
+                }
         }
     }
 
@@ -137,7 +149,8 @@ internal class WeatherRepositoryImpl(
         val weatherRequest = OneTimeWorkRequestBuilder<WeatherUpdateWorker>()
             .addTag("weather")
             .build()
-        WorkManager.getInstance(context).enqueue(weatherRequest)
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork("weather-now", ExistingWorkPolicy.REPLACE, weatherRequest)
     }
 
     override fun deleteForecasts() {
@@ -252,10 +265,10 @@ class WeatherUpdateWorker(
         }
     }
 
-    @OptIn(FlowPreview::class)
-    private suspend fun getLastKnownLocation(): LatLon? = locationProvider.getLocation(skipCache = true)
-        .timeout(10.minutes)
-        .firstOrNull()
+    // If there is no location (GPS turned off, indoors), go on with the last one that is known.
+    // WorkManager stops a worker after 10 minutes, so the wait must be a lot shorter.
+    private suspend fun getLastKnownLocation(): LatLon? =
+        withTimeoutOrNull(30.seconds) { locationProvider.getLocation(skipCache = true).firstOrNull() }
         .or { locationProvider.lastCachedLocation }
         ?.let { LatLon(it.latitude, it.longitude) }
 }

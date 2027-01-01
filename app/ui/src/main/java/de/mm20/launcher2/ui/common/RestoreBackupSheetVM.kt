@@ -41,8 +41,8 @@ class RestoreBackupSheetVM : ViewModel(), KoinComponent {
 
         viewModelScope.launch {
             state.value = RestoreBackupState.Restoring
-            backupManager.restore(uri)
-            state.value = RestoreBackupState.Restored
+            state.value = if (backupManager.restore(uri)) RestoreBackupState.Restored
+            else RestoreBackupState.InvalidFile
         }
     }
 }

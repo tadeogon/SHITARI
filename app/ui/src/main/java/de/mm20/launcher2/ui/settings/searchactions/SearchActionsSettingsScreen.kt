@@ -21,6 +21,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
+import de.mm20.launcher2.ui.theme.page
 import de.mm20.launcher2.ui.component.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -102,7 +103,7 @@ fun SearchActionsSettingsScreen() {
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = MaterialTheme.colorScheme.page,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
                 navigationIcon = {
@@ -115,7 +116,7 @@ fun SearchActionsSettingsScreen() {
                     }) {
                         Icon(
                             painterResource(R.drawable.arrow_back_24px),
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.action_navigate_back)
                         )
                     }
                 },
@@ -135,14 +136,14 @@ fun SearchActionsSettingsScreen() {
                     }) {
                         Icon(
                             painterResource(R.drawable.help_24px),
-                            contentDescription = "Help"
+                            contentDescription = stringResource(R.string.action_help)
                         )
                     }
                 },
                 scrollBehavior = scrollBehavior,
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.page
     ) {
 
         LazyDragAndDropColumn(

@@ -55,6 +55,7 @@ import de.mm20.launcher2.ui.ktx.toPixels
 import kotlinx.coroutines.flow.combine
 import org.koin.compose.koinInject
 import kotlin.reflect.KClass
+import de.mm20.launcher2.ui.theme.card
 
 @Composable
 internal fun GesturePreference(
@@ -245,6 +246,39 @@ internal fun GesturePreference(
                                     }
                                 )
                             }
+                            if (options.contains(GestureAction.Flashlight::class)) {
+                                GestureItem(
+                                    title = stringResource(R.string.gesture_action_flashlight),
+                                    icon = R.drawable.shitari_flashlight_24px,
+                                    selected = value is GestureAction.Flashlight,
+                                    onClick = {
+                                        onValueChanged(GestureAction.Flashlight, null)
+                                        showSheet = false
+                                    }
+                                )
+                            }
+                            if (options.contains(GestureAction.Camera::class)) {
+                                GestureItem(
+                                    title = stringResource(R.string.gesture_action_camera),
+                                    icon = R.drawable.shitari_camera_24px,
+                                    selected = value is GestureAction.Camera,
+                                    onClick = {
+                                        onValueChanged(GestureAction.Camera, null)
+                                        showSheet = false
+                                    }
+                                )
+                            }
+                            if (options.contains(GestureAction.MediaPlayPause::class)) {
+                                GestureItem(
+                                    title = stringResource(R.string.gesture_action_media_play_pause),
+                                    icon = R.drawable.music_note_24px,
+                                    selected = value is GestureAction.MediaPlayPause,
+                                    onClick = {
+                                        onValueChanged(GestureAction.MediaPlayPause, null)
+                                        showSheet = false
+                                    }
+                                )
+                            }
                             if (options.contains(GestureAction.Recents::class)) {
                                 GestureItem(
                                     title = stringResource(R.string.gesture_action_recents),
@@ -311,7 +345,7 @@ private fun GestureItem(
     val transition = updateTransition(selected)
     val backgroundColor by transition.animateColor {
         if (it) MaterialTheme.colorScheme.secondaryContainer
-        else MaterialTheme.colorScheme.surfaceBright
+        else MaterialTheme.colorScheme.card
     }
     val textColor by transition.animateColor {
         if (it) MaterialTheme.colorScheme.onSecondaryContainer
@@ -412,6 +446,9 @@ private fun getActionLabel(
         GestureAction.ScreenLock -> resources.getString(R.string.gesture_action_lock_screen)
         GestureAction.Search -> resources.getString(R.string.gesture_action_open_search)
         GestureAction.LauncherSettings -> resources.getString(R.string.settings)
+        GestureAction.Flashlight -> resources.getString(R.string.gesture_action_flashlight)
+        GestureAction.Camera -> resources.getString(R.string.gesture_action_camera)
+        GestureAction.MediaPlayPause -> resources.getString(R.string.gesture_action_media_play_pause)
         is GestureAction.Widgets -> {
             when (action.target) {
                 WidgetScreenTarget.Widgets1 -> resources.getString(R.string.gesture_action_widgets)

@@ -5,7 +5,11 @@ import android.content.Intent
 import android.icu.util.LocaleData
 import android.icu.util.ULocale
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
@@ -26,8 +30,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import kotlin.math.max
-import kotlin.math.min
 
 class WeatherWidgetVM : ViewModel(), KoinComponent {
     private val weatherRepository: WeatherRepository by inject()
@@ -35,79 +37,64 @@ class WeatherWidgetVM : ViewModel(), KoinComponent {
 
     private val permissionsManager: PermissionsManager by inject()
 
+    /** Pronóstico agrupado por día. */
+    var days by mutableStateOf<List<DailyForecast>>(emptyList())
+        private set
+
+    private var now by mutableLongStateOf(System.currentTimeMillis())
+
+    /** Comienzo del día elegido, o null si se está mirando hoy. */
+    private var pickedDay by mutableStateOf<Long?>(null)
+
+    private val today: Int by derivedStateOf {
+        days.indexOfLast { it.timestamp <= now }.coerceAtLeast(0)
+    }
+
+    /** Días para elegir, desde hoy. */
+    val upcomingDays: List<DailyForecast> by derivedStateOf { days.drop(today) }
+
+    val selectedDay: DailyForecast? by derivedStateOf {
+        days.find { it.timestamp == pickedDay } ?: days.getOrNull(today)
+    }
+
+    val isToday: Boolean by derivedStateOf { selectedDay == days.getOrNull(today) }
+
+    /** Pronóstico del momento actual. */
+    val current: Forecast? by derivedStateOf {
+        val all = days.flatMap { it.hourlyForecasts }
+        all.lastOrNull { it.timestamp <= now } ?: all.firstOrNull()
+    }
+
     /**
-     * Index of the currently selected day in [dailyForecasts]
+     * Lo que muestra la curva: las próximas 24 horas, o el día elegido entero.
      */
-    private var selectedDayIndex = 0
-        set(value) {
-            field = min(value, forecasts.lastIndex)
-            if (field < 0) {
-                currentForecast.value = null
-                return
-            }
-            selectedForecastIndex = min(
-                selectedForecastIndex,
-                forecasts[value].hourlyForecasts.lastIndex
-            )
-            currentDayForecasts.value = forecasts[value].hourlyForecasts
-            currentDailyForecast.value = forecasts[value]
-            currentForecast.value = getCurrentlySelectedForecast()
+    val hours: List<Forecast> by derivedStateOf {
+        val all = days.flatMap { it.hourlyForecasts }
+        if (isToday) {
+            val from = all.indexOfLast { it.timestamp <= now }.coerceAtLeast(0)
+            val start = all.getOrNull(from)?.timestamp ?: 0L
+            all.drop(from).takeWhile { it.timestamp <= start + DayMillis }
+        } else {
+            selectedDay?.hourlyForecasts.orEmpty()
         }
-
-    /**
-     * Index of the currently selected forecast in [currentDayForecasts]
-     */
-    private var selectedForecastIndex = 0
-        set(value) {
-            if (selectedDayIndex < 0) {
-                currentForecast.value = null
-                return
-            }
-            field = min(value, forecasts[selectedDayIndex].hourlyForecasts.lastIndex)
-            currentForecast.value = getCurrentlySelectedForecast()
-        }
-
-    private val forecastsFlow = weatherRepository.getDailyForecasts()
-
-    /**
-     * All available forecasts, grouped by day
-     */
-    private var forecasts: List<DailyForecast> = emptyList()
-        set(value) {
-            field = value
-            selectedDayIndex = 0
-            selectedForecastIndex = 0
-            dailyForecasts.value = value
-        }
-
-    /**
-     * Currently selected forecast, one of [currentDayForecasts]
-     */
-    val currentForecast = mutableStateOf<Forecast?>(getCurrentlySelectedForecast())
-
-    /**
-     * List of forecast summaries for each day
-     */
-    val dailyForecasts = mutableStateOf<List<DailyForecast>>(emptyList())
-
-    /**
-     * Forecasts of the currently selected day (hourly in most cases).
-     * This is [DailyForecast.hourlyForecasts] of [currentDailyForecast]
-     */
-    val currentDayForecasts = mutableStateOf<List<Forecast>>(emptyList())
-
-    /**
-     * Daily forecast summary for the currently selected day, one of [dailyForecasts] or null
-     */
-    val currentDailyForecast = mutableStateOf<DailyForecast?>(null)
+    }
 
     init {
         viewModelScope.launch {
-            forecastsFlow.collectLatest {
-                forecasts = it
+            weatherRepository.getDailyForecasts().collectLatest {
+                days = it
                 selectNow()
             }
         }
+    }
+
+    fun selectDay(day: DailyForecast) {
+        pickedDay = day.timestamp.takeIf { day != days.getOrNull(today) }
+    }
+
+    fun selectNow() {
+        now = System.currentTimeMillis()
+        pickedDay = null
     }
 
     val hasLocationPermission = permissionsManager.hasPermission(PermissionGroup.Location)
@@ -119,30 +106,6 @@ class WeatherWidgetVM : ViewModel(), KoinComponent {
 
     val autoLocation = weatherSettings.autoLocation
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
-
-    fun selectDay(index: Int) {
-        selectedDayIndex = min(index, forecasts.lastIndex)
-    }
-
-    fun selectForecast(index: Int) {
-        selectedForecastIndex = index
-    }
-
-    private fun getCurrentlySelectedForecast(): Forecast? {
-        return forecasts.getOrNull(selectedDayIndex)?.hourlyForecasts?.getOrNull(
-            selectedForecastIndex
-        )
-    }
-
-    fun selectNow() {
-        if (forecasts.isEmpty()) return
-        val now = System.currentTimeMillis()
-        val dayIndex = max(0, forecasts.indexOfLast { it.timestamp < now })
-        val day = forecasts[dayIndex]
-        val forecastIndex = max(0, day.hourlyForecasts.indexOfLast { it.timestamp < now })
-        selectDay(dayIndex)
-        selectForecast(forecastIndex)
-    }
 
     fun openSettings(context: Context) {
         context.startActivity(
@@ -156,3 +119,5 @@ class WeatherWidgetVM : ViewModel(), KoinComponent {
         it != null
     }
 }
+
+private const val DayMillis = 24 * 60 * 60 * 1000L

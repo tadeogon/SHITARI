@@ -24,6 +24,7 @@ data class LauncherSettingsData internal constructor(
     val uiTypographyId: UUID = UUID(0L, 0L),
 
     val uiCompatModeColors: Boolean = false,
+    val uiAnimations: AnimationMode = AnimationMode.System,
     @Deprecated("No longer in use, only used for migration")
     val uiBaseLayout: BaseLayout = BaseLayout.PullDown,
     val uiOrientation: ScreenOrientation = ScreenOrientation.Auto,
@@ -42,7 +43,7 @@ data class LauncherSettingsData internal constructor(
     @SerialName("clockWidgetStyle")
     val _clockWidgetStyle: ClockWidgetStyle = ClockWidgetStyle.Digital1(),
     @SerialName("clockWidgetStyle2")
-    internal val clockWidgetStyle: ClockWidgetStyleEnum = ClockWidgetStyleEnum.Digital1,
+    internal val clockWidgetStyle: ClockWidgetStyleEnum = ClockWidgetStyleEnum.Studio,
     val clockWidgetDigital1: ClockWidgetStyle.Digital1 = ClockWidgetStyle.Digital1(),
     val clockWidgetAnalog: ClockWidgetStyle.Analog = ClockWidgetStyle.Analog(),
     val clockWidgetCustom: ClockWidgetStyle.Custom = ClockWidgetStyle.Custom(),
@@ -60,6 +61,17 @@ data class LauncherSettingsData internal constructor(
     val clockWidgetDatePart: Boolean = true,
     val clockWidgetFillHeight: Boolean = false,
     val clockWidgetAlignment: ClockWidgetAlignment = ClockWidgetAlignment.Bottom,
+    val clockWidgetStudio: ClockWidgetStyle.Studio = ClockWidgetStyle.Studio(
+        weight = 500,
+        stacked = false,
+        fit = true,
+    ),
+    val clockWidgetCustomColor: Int? = null,
+    val clockWidgetHorizontalAlignment: ClockWidgetHorizontalAlignment = ClockWidgetHorizontalAlignment.Start,
+    val clockWidgetDateFormat: ClockDateFormat = ClockDateFormat.DayMonth,
+    val clockWidgetDateUppercase: Boolean = false,
+    val clockWidgetProgress: ClockProgress = ClockProgress.Off,
+    val clockWidgetHeadphonesPart: Boolean = true,
 
     val homeScreenDock: Boolean = false,
     val homeScreenDockRows: Int = 1,
@@ -76,6 +88,10 @@ data class LauncherSettingsData internal constructor(
 
     val appDrawerStyle: AppDrawerStyle = AppDrawerStyle.Kvaesitso,
     val appDrawerGrouping: AppDrawerGrouping = AppDrawerGrouping.Categories,
+    val niagaraAlphabetLeft: Boolean = false,
+    val niagaraLetterPreview: Boolean = true,
+    val niagaraFrequentApps: Boolean = true,
+    val searchBestMatchCard: Boolean = true,
 
     val fileSearchProviders: Set<String> = setOf("local"),
 
@@ -119,7 +135,7 @@ data class LauncherSettingsData internal constructor(
     val searchBarColors: SearchBarColors = SearchBarColors.Auto,
     val searchBarKeyboard: Boolean = true,
     val searchLaunchOnEnter: Boolean = true,
-    val searchBarBottom: Boolean = false,
+    val searchBarBottom: Boolean = true,
     val searchBarFixed: Boolean = false,
 
     val searchResultsReversed: Boolean = false,
@@ -240,6 +256,14 @@ data class LauncherSettingsData internal constructor(
 }
 
 @Serializable
+enum class AnimationMode {
+    /** Lo que diga el celu, incluida la escala de las opciones de desarrollador. */
+    System,
+    Always,
+    Never,
+}
+
+@Serializable
 enum class ColorScheme {
     Light,
     Dark,
@@ -255,6 +279,7 @@ internal enum class ClockWidgetStyleEnum {
     Segment,
     Empty,
     Custom,
+    Studio,
 }
 
 @Serializable
@@ -300,6 +325,29 @@ sealed interface ClockWidgetStyle {
     @SerialName("empty")
     data object Empty : ClockWidgetStyle
 
+    /**
+     * Reloj de texto totalmente personalizable (SHITARI).
+     */
+    @Serializable
+    @SerialName("studio")
+    data class Studio(
+        val font: ClockFont = ClockFont.SansFlex,
+        val weight: Int = 700,
+        val size: Float = 1f,
+        val letterSpacing: Float = 0f,
+        val stacked: Boolean = true,
+        val separator: ClockSeparator = ClockSeparator.Colon,
+        val leadingZero: Boolean = true,
+        val showAmPm: Boolean = false,
+        val italic: Boolean = false,
+        val outlined: Boolean = false,
+        val softMinutes: Boolean = false,
+        /** A medida: la hora se estira hasta ocupar todo el ancho. */
+        val fit: Boolean = false,
+        /** Con [fit]: la fecha también va a medida, debajo de la hora, como un afiche. */
+        val poster: Boolean = false,
+    ) : ClockWidgetStyle
+
     @Serializable
     @SerialName("custom")
     data class Custom(
@@ -314,6 +362,51 @@ enum class ClockWidgetColors {
     Auto,
     Light,
     Dark,
+}
+
+@Serializable
+enum class ClockFont {
+    Default,
+    SansFlex,
+    Rounded,
+    Condensed,
+    Wide,
+    Serif,
+    Mono,
+    Handwriting,
+}
+
+@Serializable
+enum class ClockSeparator {
+    Colon,
+    Dot,
+    Space,
+    None,
+}
+
+@Serializable
+enum class ClockWidgetHorizontalAlignment {
+    Start,
+    Center,
+    End,
+}
+
+@Serializable
+enum class ClockProgress {
+    Off,
+    Day,
+    Week,
+    Month,
+    Year,
+}
+
+@Serializable
+enum class ClockDateFormat {
+    Default,
+    DayMonth,
+    Short,
+    Numeric,
+    Weekday,
 }
 
 @Serializable
@@ -424,6 +517,18 @@ sealed interface GestureAction {
     @Serializable
     @SerialName("launcher_settings")
     data object LauncherSettings : GestureAction
+
+    @Serializable
+    @SerialName("flashlight")
+    data object Flashlight : GestureAction
+
+    @Serializable
+    @SerialName("camera")
+    data object Camera : GestureAction
+
+    @Serializable
+    @SerialName("media_play_pause")
+    data object MediaPlayPause : GestureAction
 }
 
 

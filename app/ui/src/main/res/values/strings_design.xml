@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_screen">Your screen</string>
+    <string name="settings_group_use">How you use it</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_entry_look">Color, type and shape</string>
+    <string name="settings_entry_icons">Icons and grid</string>
+    <string name="settings_entry_search">Search and app drawer</string>
+    <string name="settings_summary_home">Clock, widgets, search bar and wallpaper</string>
+    <string name="settings_summary_look">%1$s, %2$s</string>
+    <string name="settings_summary_mode_light">light mode</string>
+    <string name="settings_summary_mode_dark">dark mode</string>
+    <string name="settings_summary_mode_system">light or dark, like your phone</string>
+    <string name="settings_summary_icons_list">Apps in a list</string>
+    <string name="settings_summary_drawer_grid">Grid drawer</string>
+    <string name="settings_summary_drawer_list">List drawer with alphabet</string>
+    <string name="settings_summary_gestures">What each tap and swipe does</string>
+    <string name="settings_summary_integrations">Weather, music, calendar and accounts</string>
+    <string name="settings_summary_plugins">Installed extensions</string>
+    <string name="settings_summary_locale">Language, time and units</string>
+    <string name="settings_summary_backup">Save or restore your setup</string>
+    <string name="settings_summary_debug">Logs and tools to look into problems</string>
+    <plurals name="settings_summary_icons_grid">
+        <item quantity="one">%1$d column</item>
+        <item quantity="other">%1$d columns</item>
+    </plurals>
+    <string name="weather_now">Now</string>
+    <string name="weather_timeline">Temperature for the next hours</string>
+    <string name="weather_condition_in">%1$s in %2$s</string>
+    <string name="weather_condition_on">%1$s on %2$s</string>
+    <plurals name="weather_condition_at">
+        <item quantity="one">%1$s at %2$s</item>
+        <item quantity="other">%1$s at %2$s</item>
+    </plurals>
+    <string name="weather_high_low">High %1$s, low %2$s</string>
+    <plurals name="weather_rain_from">
+        <item quantity="one">Rain likely from %1$s</item>
+        <item quantity="other">Rain likely from %1$s</item>
+    </plurals>
+    <plurals name="weather_rain_until">
+        <item quantity="one">Rain eases at %1$s</item>
+        <item quantity="other">Rain eases at %1$s</item>
+    </plurals>
+    <string name="weather_detail_rain">rain %1$s</string>
+    <string name="weather_detail_rain_amount">rain %1$s (%2$s)</string>
+    <string name="weather_detail_wind">wind %1$s</string>
+    <string name="weather_detail_wind_from">%1$s wind %2$s</string>
+    <string name="weather_detail_humidity">humidity %1$s</string>
+    <string name="weather_source">Data from %1$s, %2$s</string>
+    <string name="widget_config_weather_curve">Curve for the next hours</string>
+    <string name="widget_config_weather_days">Next days</string>
+    <string name="widget_config_weather_details">Wind, humidity and UV</string>
+    <string name="widget_config_music_cover_color">Card in the colour of the cover</string>
+    <string name="preference_best_match">Best match on top</string>
+    <string name="preference_best_match_summary">Shows the first app large, with its shortcuts</string>
+    <string name="look_mine">As it was</string>
+    <string name="look_ink">Ink</string>
+    <string name="look_poster">Poster</string>
+    <string name="look_lapacho">Lapacho</string>
+    <string name="look_sigh">Whisper</string>
+    <string name="look_newspaper">Newspaper</string>
+    <string name="look_outline">Outline</string>
+    <string name="look_small">Small</string>
+    <string name="clock_studio_fit">Fit to width</string>
+    <string name="clock_studio_fit_summary">The time stretches to fill the whole screen width</string>
+    <string name="clock_studio_poster">Large date</string>
+    <string name="clock_studio_poster_summary">The date also fills the width, below the time</string>
+    <string name="preference_animations">Animations</string>
+    <string name="preference_animations_system">Follow the phone</string>
+    <string name="preference_animations_always">Always on</string>
+    <string name="preference_animations_never">Off</string>
+    <string name="clock_studio_reset">Reset</string>
+</resources>

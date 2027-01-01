@@ -28,7 +28,7 @@ import androidx.compose.material3.Text
 import de.mm20.launcher2.ui.component.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.rememberSliderState
+import de.mm20.launcher2.ui.component.rememberSyncedSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +63,7 @@ import de.mm20.launcher2.ui.ktx.hct
 import hct.Hct
 import kotlin.math.roundToInt
 import de.mm20.launcher2.themes.colors.Color as ThemeColor
+import de.mm20.launcher2.ui.theme.card
 
 @Composable
 fun ThemeColorPreference(
@@ -82,7 +83,7 @@ fun ThemeColorPreference(
             .clickable(
                 onClick = { showDialog = true },
             )
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .background(MaterialTheme.colorScheme.card)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -313,7 +314,7 @@ fun ThemeColorPreference(
                                 style = MaterialTheme.typography.labelMedium,
                                 textAlign = TextAlign.Center
                             )
-                            val toneSliderState = rememberSliderState(
+                            val toneSliderState = rememberSyncedSliderState(
                                 value = tone,
                                 trackRange = 0f..100f,
                             )

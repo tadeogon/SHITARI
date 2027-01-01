@@ -4,7 +4,8 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import de.mm20.launcher2.ui.component.Switch
+import de.mm20.launcher2.ui.theme.card
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,7 +22,7 @@ fun SwitchPreference(
     value: Boolean,
     onValueChanged: (Boolean) -> Unit,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
+    containerColor: Color = MaterialTheme.colorScheme.card,
 ) {
     Preference(
         title = title,
@@ -33,16 +34,7 @@ fun SwitchPreference(
             onValueChanged(!value)
         },
         controls = {
-            Switch(
-                enabled = enabled, checked = value, onCheckedChange = onValueChanged,
-                thumbContent = {
-                    Icon(
-                        painterResource(if (value) R.drawable.check_20px else R.drawable.close_20px),
-                        modifier = Modifier.size(SwitchDefaults.IconSize),
-                        contentDescription = null,
-                    )
-                }
-            )
+            Switch(enabled = enabled, checked = value, onCheckedChange = onValueChanged)
         },
         containerColor = containerColor,
     )

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.search.SavableSearchable
@@ -97,7 +98,11 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
                             modifier = Modifier
                                 .weight(1f)
                         ) {
-                            itemContent(item)
+                            // Rows are keyed by position. Without this key, a cell keeps the
+                            // state (icon, badge) of the app that it showed before.
+                            key(item.key) {
+                                itemContent(item)
+                            }
                         }
                     } else {
                         Spacer(modifier = Modifier.weight(1f))

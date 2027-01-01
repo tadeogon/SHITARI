@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher
 
+import de.mm20.launcher2.ui.modifier.wallpaperVeil
 import android.app.WallpaperManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -10,6 +11,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -73,6 +77,7 @@ import de.mm20.launcher2.ui.launcher.scaffold.components.LauncherSettingsCompone
 import de.mm20.launcher2.ui.launcher.scaffold.components.NotificationsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.PowerMenuComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.QuickSettingsComponent
+import de.mm20.launcher2.ui.launcher.scaffold.components.QuickActionComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.RecentsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.ScreenOffComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.SearchComponent
@@ -214,7 +219,12 @@ abstract class SharedLauncherActivity(
                             )
                         }
 
-                        val animMotionSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+                        // Short, fixed-length animation when returning home. The previous
+                        // spring took ~0.6 s to settle and made the home screen feel slow.
+                        val animMotionSpec = tween<Float>(
+                            durationMillis = 200,
+                            easing = FastOutSlowInEasing,
+                        )
                         LaunchedEffect(null) {
                             enterHomeTransitionManager
                                 .currentTransition
@@ -245,23 +255,17 @@ abstract class SharedLauncherActivity(
                                 NavBarEffects(modifier = Modifier.fillMaxSize())
                             }
 
-                            val config = remember(
+                            // Pages and gestures. Colors are added below: they change on their
+                            // own (night mode, new wallpaper) and must not rebuild the pages.
+                            val baseConfig = remember(
                                 mode,
                                 reverseSearchResults,
                                 bottomSearchBar,
                                 fixedSearchBar,
                                 gestures,
                                 searchBarStyle,
-                                darkSearchBar,
-                                backgroundColor,
-                                lightStatus,
-                                lightNav,
-                                hideStatus,
-                                hideNav,
                                 widgetsOnHomeScreen,
                                 searchBarAutofocus,
-                                wallpaperBlur,
-                                wallpaperBlurRadius,
                             ) {
                                 if (mode == LauncherActivityMode.Assistant) {
                                     val searchComponent = SearchComponent(
@@ -285,7 +289,7 @@ abstract class SharedLauncherActivity(
                                         searchBarStyle = SearchBarStyle.Solid,
                                         searchBarPosition = if (bottomSearchBar) SearchBarPosition.Bottom else SearchBarPosition.Top,
                                         finishOnBack = true,
-                                        backgroundColor = backgroundColor,
+                                        backgroundColor = Color.Unspecified,
                                     )
                                 } else {
                                     val searchComponent = SearchComponent(
@@ -359,6 +363,30 @@ abstract class SharedLauncherActivity(
                                                 animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
                                             )
 
+                                            is GestureAction.Flashlight -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.Flashlight,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
+                                            )
+
+                                            is GestureAction.Camera -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.Camera,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
+                                            )
+
+                                            is GestureAction.MediaPlayPause -> ScaffoldGesture(
+                                                component = QuickActionComponent(
+                                                    this@SharedLauncherActivity,
+                                                    QuickActionComponent.QuickAction.MediaPlayPause,
+                                                ),
+                                                animation = ScaffoldAnimation.ZoomIn,
+                                            )
+
                                             is GestureAction.LauncherSettings -> ScaffoldGesture(
                                                 component = LauncherSettingsComponent(this@SharedLauncherActivity),
                                                 animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
@@ -415,13 +443,7 @@ abstract class SharedLauncherActivity(
                                         fixedSearchBar = fixedSearchBar,
                                         searchBarStyle = searchBarStyle,
                                         searchBarPosition = if (bottomSearchBar) SearchBarPosition.Bottom else SearchBarPosition.Top,
-                                        darkStatusBarIcons = lightStatus,
-                                        darkNavBarIcons = lightNav,
-                                        backgroundColor = backgroundColor,
-                                        showStatusBar = !hideStatus,
-                                        showNavBar = !hideNav,
-                                        darkSearchBar = darkSearchBar,
-                                        wallpaperBlurRadius = if (wallpaperBlur) wallpaperBlurRadius.dp else 0.dp,
+                                        backgroundColor = Color.Unspecified,
                                     )
 
                                     if (config.isUseless()) config.copy(
@@ -430,11 +452,32 @@ abstract class SharedLauncherActivity(
                                 }
                             }
 
+                            val config = if (mode == LauncherActivityMode.Assistant) {
+                                baseConfig.copy(backgroundColor = backgroundColor)
+                            } else {
+                                baseConfig.copy(
+                                    darkStatusBarIcons = lightStatus,
+                                    darkNavBarIcons = lightNav,
+                                    backgroundColor = backgroundColor,
+                                    showStatusBar = !hideStatus,
+                                    showNavBar = !hideNav,
+                                    darkSearchBar = darkSearchBar,
+                                    wallpaperBlurRadius = if (wallpaperBlur) wallpaperBlurRadius.dp else 0.dp,
+                                )
+                            }
+
                             val openNiagara = { trigger: NiagaraTrigger ->
                                 niagaraTrigger = trigger
                                 showNiagara = true
                             }
                             val niagaraStyle = appDrawerStyle == AppDrawerStyle.Niagara
+                            val niagaraVisibility = remember { MutableTransitionState(showNiagara) }
+                            // Read here, not inside the effect: reads inside an effect aren't
+                            // observed, and the overlay would stay open.
+                            val niagaraTarget = showNiagara
+                            androidx.compose.runtime.SideEffect {
+                                niagaraVisibility.targetState = niagaraTarget
+                            }
 
                             LauncherScaffold(
                                 config = config,
@@ -442,19 +485,25 @@ abstract class SharedLauncherActivity(
                                     { openNiagara(NiagaraTrigger.Handle) }
                                 } else null,
                                 onSearchRequested = if (niagaraStyle) openNiagara else null,
+                                // While the Niagara overlay fully covers the screen, the
+                                // home screen below is not drawn (saves GPU work).
+                                isCovered = { niagaraVisibility.isIdle && niagaraVisibility.currentState },
                                 modifier = Modifier
                                     .fillMaxSize()
+                                    .wallpaperVeil(
+                                        if (dimBackground) 0f else wallpaperColors.veilStrength
+                                    )
                                     .graphicsLayer {
                                         scaleX =
-                                            0.5f + enterTransitionProgress.value * 0.005f
+                                            0.85f + enterTransitionProgress.value * 0.0015f
                                         scaleY =
-                                            0.5f + enterTransitionProgress.value * 0.005f
-                                        alpha = enterTransitionProgress.value * 0.01f
+                                            0.85f + enterTransitionProgress.value * 0.0015f
+                                        alpha = 0.3f + enterTransitionProgress.value * 0.007f
                                     }
                             )
 
                             AnimatedVisibility(
-                                visible = showNiagara,
+                                visibleState = niagaraVisibility,
                                 enter = when (niagaraTrigger) {
                                     NiagaraTrigger.Handle ->
                                         slideInHorizontally(initialOffsetX = { it }) + fadeIn()
@@ -476,6 +525,7 @@ abstract class SharedLauncherActivity(
                                 NiagaraOverlay(
                                     onClose = { showNiagara = false },
                                     modifier = Modifier.fillMaxSize(),
+                                    autoFocusSearch = niagaraTrigger == NiagaraTrigger.SearchBar,
                                 )
                             }
 

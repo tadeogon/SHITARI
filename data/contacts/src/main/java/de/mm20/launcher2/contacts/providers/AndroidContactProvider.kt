@@ -5,10 +5,12 @@ import android.content.Context
 import android.os.Build
 import android.provider.ContactsContract
 import android.telephony.PhoneNumberUtils
+import android.util.Log
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 import de.mm20.launcher2.ktx.distinctByEquality
 import de.mm20.launcher2.search.Contact
+import de.mm20.launcher2.search.LooseLike
 import de.mm20.launcher2.search.contact.ContactInfoType
 import de.mm20.launcher2.search.contact.CustomContactAction
 import de.mm20.launcher2.search.contact.EmailAddress
@@ -30,20 +32,46 @@ internal class AndroidContactProvider(
         val results = withContext(Dispatchers.IO) {
             val proj = arrayOf(
                 ContactsContract.RawContacts.CONTACT_ID,
-                ContactsContract.RawContacts._ID
+                ContactsContract.RawContacts._ID,
+                ContactsContract.RawContacts.DISPLAY_NAME_PRIMARY,
+                ContactsContract.RawContacts.DISPLAY_NAME_ALTERNATIVE,
+                ContactsContract.RawContacts.PHONETIC_NAME,
+                ContactsContract.RawContacts.SORT_KEY_PRIMARY,
             )
             val sel =
                 "${ContactsContract.RawContacts.DISPLAY_NAME_PRIMARY} LIKE ? OR ${ContactsContract.RawContacts.DISPLAY_NAME_ALTERNATIVE} LIKE ? OR ${ContactsContract.RawContacts.PHONETIC_NAME} LIKE ? OR ${ContactsContract.RawContacts.SORT_KEY_PRIMARY} LIKE ?"
-            val selArgs = arrayOf("%$query%", "%$query%", "%$query%", "%$query%")
+            val pattern = "%${LooseLike.pattern(query)}%"
+            val selArgs = arrayOf(pattern, pattern, pattern, pattern)
             val cursor = context.contentResolver.query(
                 ContactsContract.RawContacts.CONTENT_URI, proj, sel, selArgs, null
             ) ?: return@withContext mutableListOf()
             //Maps raw contact ids to contact ids
             val contactMap = mutableMapOf<Long, MutableSet<Long>>()
             while (cursor.moveToNext()) {
+                if ((2..5).none { LooseLike.matches(cursor.getStringOrNull(it), query) }) continue
                 contactMap.getOrPut(cursor.getLong(0)) { mutableSetOf() }.add(cursor.getLong(1))
             }
             cursor.close()
+            // Android's own index also knows phone numbers, email addresses and names in another
+            // order ("Pérez Juan")
+            if (contactMap.size <= 15) {
+                val found = findInIndex(query) - contactMap.keys
+                if (found.isNotEmpty()) {
+                    context.contentResolver.query(
+                        ContactsContract.RawContacts.CONTENT_URI,
+                        arrayOf(
+                            ContactsContract.RawContacts.CONTACT_ID,
+                            ContactsContract.RawContacts._ID
+                        ),
+                        "${ContactsContract.RawContacts.CONTACT_ID} IN (${found.joinToString()})",
+                        null, null
+                    )?.use {
+                        while (it.moveToNext()) {
+                            contactMap.getOrPut(it.getLong(0)) { mutableSetOf() }.add(it.getLong(1))
+                        }
+                    }
+                }
+            }
             val results = mutableListOf<Contact>()
             for ((id, rawIds) in contactMap) {
                 getWithRawIds(id, rawIds)?.let { results.add(it) }
@@ -52,6 +80,24 @@ internal class AndroidContactProvider(
             results
         }
         return results
+    }
+
+    private fun findInIndex(query: String): Set<Long> {
+        val uri = ContactsContract.Contacts.CONTENT_FILTER_URI.buildUpon()
+            .appendPath(query)
+            .appendQueryParameter(ContactsContract.LIMIT_PARAM_KEY, "16")
+            .build()
+        val ids = mutableSetOf<Long>()
+        try {
+            context.contentResolver.query(
+                uri, arrayOf(ContactsContract.Contacts._ID), null, null, null
+            )?.use {
+                while (it.moveToNext() && ids.size < 16) ids.add(it.getLong(0))
+            }
+        } catch (e: IllegalArgumentException) {
+            Log.w("AndroidContactProvider", "Contact index could not be searched", e)
+        }
+        return ids
     }
 
     /**

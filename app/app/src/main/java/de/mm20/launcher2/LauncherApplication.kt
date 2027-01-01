@@ -42,6 +42,9 @@ import de.mm20.launcher2.services.widgets.widgetsServiceModule
 import de.mm20.launcher2.themes.themesModule
 import de.mm20.launcher2.weather.weatherModule
 import kotlinx.coroutines.*
+import de.mm20.launcher2.preferences.ui.UiSettings
+import de.mm20.launcher2.ui.theme.MotionScale
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -103,6 +106,8 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                 )
             )
         }
+
+        MotionScale.install(this, get<UiSettings>(), this)
     }
 
     override fun newImageLoader(): ImageLoader {

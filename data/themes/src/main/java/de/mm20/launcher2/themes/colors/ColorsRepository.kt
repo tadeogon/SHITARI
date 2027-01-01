@@ -5,6 +5,8 @@ import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.themes.BlackAndWhiteThemeId
 import de.mm20.launcher2.themes.DefaultThemeId
 import de.mm20.launcher2.themes.HighContrastThemeId
+import de.mm20.launcher2.themes.SystemAccentThemeId
+import de.mm20.launcher2.themes.inkAccentThemeId
 import de.mm20.launcher2.themes.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,9 +31,8 @@ class ColorsRepository(
     }
 
     fun get(id: UUID): Flow<Colors?> {
-        if (id == DefaultThemeId) return flowOf(default)
-        if (id == HighContrastThemeId) return flowOf(highContrast)
-        if (id == BlackAndWhiteThemeId) return flowOf(blackAndWhite)
+        val builtIn = getBuiltIn().find { it.id == id }
+        if (builtIn != null) return flowOf(builtIn)
         return database.themeDao().getColors(id).map { it?.let { Colors(it) } }
             .flowOn(Dispatchers.Default)
     }
@@ -61,11 +62,7 @@ class ColorsRepository(
     }
 
     private fun getBuiltIn(): List<Colors> {
-        return listOf(
-            default,
-            highContrast,
-            blackAndWhite,
-        )
+        return listOf(default, systemAccent) + accents + listOf(highContrast, blackAndWhite)
     }
 
     private val default: Colors
@@ -78,6 +75,28 @@ class ColorsRepository(
             darkColorScheme = ShitariDarkColorScheme,
         )
 
+    /** Tinta con el acento que el celular saca del fondo de pantalla. */
+    private val systemAccent: Colors
+        get() = Colors(
+            id = SystemAccentThemeId,
+            builtIn = true,
+            name = context.getString(R.string.preference_colors_system_accent),
+            corePalette = EmptyCorePalette,
+            lightColorScheme = InkAccentLightColorScheme,
+            darkColorScheme = InkAccentDarkColorScheme,
+        )
+
+    private val accents: List<Colors>
+        get() = InkAccent.entries.map {
+            Colors(
+                id = inkAccentThemeId(it.ordinal),
+                builtIn = true,
+                name = it.label,
+                corePalette = it.corePalette,
+                lightColorScheme = InkAccentLightColorScheme,
+                darkColorScheme = InkAccentDarkColorScheme,
+            )
+        }
 
     private val highContrast: Colors
         get() = Colors(
@@ -96,7 +115,7 @@ class ColorsRepository(
             builtIn = true,
             name = context.getString(R.string.preference_colors_bw),
             corePalette = EmptyCorePalette,
-            lightColorScheme = ShitariLightColorScheme,
-            darkColorScheme = ShitariDarkColorScheme,
+            lightColorScheme = BlackAndWhiteLightColorScheme,
+            darkColorScheme = BlackAndWhiteDarkColorScheme,
         )
 }

@@ -70,6 +70,10 @@ class ShapesRepository(
         )
     }
 
+    /**
+     * Las esquinas dicen el nivel: 26 en lo de afuera (tarjetas, grupos), 14 en lo que va adentro
+     * y 5 en los cortes entre filas de un mismo grupo.
+     */
     private val default: Shapes
         get() = Shapes(
             id = DefaultThemeId,
@@ -77,31 +81,31 @@ class ShapesRepository(
             name = context.getString(R.string.preference_shapes_default),
             baseShape = Shape(
                 corners = CornerStyle.Rounded,
-                radii = intArrayOf(20, 20, 20, 20),
+                radii = intArrayOf(26, 26, 26, 26),
             ),
             extraSmall = Shape(
-                radii = intArrayOf(10, 10, 10, 10),
+                radii = intArrayOf(5, 5, 5, 5),
             ),
             small = Shape(
                 radii = intArrayOf(14, 14, 14, 14),
             ),
             medium = Shape(
-                radii = intArrayOf(24, 24, 24, 24),
+                radii = intArrayOf(26, 26, 26, 26),
             ),
             large = Shape(
-                radii = intArrayOf(28, 28, 28, 28),
-            ),
-            largeIncreased = Shape(
                 radii = intArrayOf(30, 30, 30, 30),
             ),
-            extraLarge = Shape(
+            largeIncreased = Shape(
                 radii = intArrayOf(32, 32, 32, 32),
             ),
+            extraLarge = Shape(
+                radii = intArrayOf(34, 34, 34, 34),
+            ),
             extraLargeIncreased = Shape(
-                radii = intArrayOf(36, 36, 36, 36),
+                radii = intArrayOf(38, 38, 38, 38),
             ),
             extraExtraLarge = Shape(
-                radii = intArrayOf(40, 40, 40, 40),
+                radii = intArrayOf(44, 44, 44, 44),
             )
         )
 

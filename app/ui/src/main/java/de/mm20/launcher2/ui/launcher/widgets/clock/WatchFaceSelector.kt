@@ -293,7 +293,7 @@ fun WatchFaceSelector(
                                                         null
                                                     )
                                                 },
-                                                text = { Text("Reset") },
+                                                text = { Text(stringResource(R.string.clock_studio_reset)) },
                                                 onClick = {
                                                     val widgetId = selected.widgetId
                                                     if (widgetId != null) {
@@ -515,6 +515,7 @@ fun getClockStyleName(context: Context, style: ClockWidgetStyle): String {
         is ClockWidgetStyle.Segment -> context.getString(R.string.clock_style_segment)
         is ClockWidgetStyle.Empty -> context.getString(R.string.clock_style_empty)
         is ClockWidgetStyle.Custom -> context.getString(R.string.clock_style_custom)
+        is ClockWidgetStyle.Studio -> context.getString(R.string.clock_style_studio)
         else -> ""
     }
 }

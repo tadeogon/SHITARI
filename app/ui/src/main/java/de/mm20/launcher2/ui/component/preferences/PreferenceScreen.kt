@@ -1,5 +1,11 @@
 package de.mm20.launcher2.ui.component.preferences
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.LocalActivity
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
@@ -12,7 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.theme.page
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropColumn
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropListState
 import de.mm20.launcher2.ui.component.dragndrop.rememberLazyDragAndDropListState
@@ -52,8 +59,12 @@ fun PreferenceScreen(
             Text(
                 title,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 16.dp),
-                maxLines = 1
+                modifier = Modifier.padding(end = 16.dp),
+                maxLines = 1,
+                // Un título largo se achica antes que cortarse.
+                autoSize = LocalTextStyle.current.fontSize.let { full ->
+                    TextAutoSize.StepBased(full * 0.66f, full, 0.5.sp)
+                },
             )
         },
         topBarActions = topBarActions,
@@ -74,7 +85,7 @@ fun PreferenceScreen(
     content: LazyListScope.() -> Unit,
 ) {
 
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         topBar = {
@@ -85,7 +96,7 @@ fun PreferenceScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.page
     ) {
         LazyColumn(
             modifier = Modifier
@@ -95,8 +106,8 @@ fun PreferenceScreen(
             content = content,
             verticalArrangement = verticalArrangement,
             contentPadding = PaddingValues(
-                top = it.calculateTopPadding() + 12.dp,
-                bottom = it.calculateBottomPadding() + 12.dp,
+                top = it.calculateTopPadding() + 4.dp,
+                bottom = it.calculateBottomPadding() + 24.dp,
                 start = 12.dp,
                 end = 12.dp
             )
@@ -114,7 +125,7 @@ fun DragAndDropPreferenceScreen(
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(1.dp),
     content: LazyListScope.() -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         topBar = {
@@ -125,7 +136,7 @@ fun DragAndDropPreferenceScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.page
     ) {
         LazyDragAndDropColumn(
             modifier = Modifier
@@ -135,8 +146,8 @@ fun DragAndDropPreferenceScreen(
             content = content,
             verticalArrangement = verticalArrangement,
             contentPadding = PaddingValues(
-                top = it.calculateTopPadding() + 12.dp,
-                bottom = it.calculateBottomPadding() + 12.dp,
+                top = it.calculateTopPadding() + 4.dp,
+                bottom = it.calculateBottomPadding() + 24.dp,
                 start = 12.dp,
                 end = 12.dp
             ),
@@ -157,11 +168,16 @@ private fun PreferenceScreenTopBar(
     val colorScheme = MaterialTheme.colorScheme
     val activity = LocalActivity.current
 
-    CenterAlignedTopAppBar(
-        title = title,
+    MediumFlexibleTopAppBar(
+        // Grande, el título se alinea con los de cada grupo; chico, va pegado a la flecha.
+        title = {
+            Box(Modifier.offset {
+                IntOffset((TitleInset * (1f - scrollBehavior.state.collapsedFraction)).roundToPx(), 0)
+            }) { title() }
+        },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.page,
+            scrolledContainerColor = MaterialTheme.colorScheme.page,
         ),
         navigationIcon = {
             IconButton(onClick = {
@@ -173,12 +189,14 @@ private fun PreferenceScreenTopBar(
             }) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_back_24px),
-                    contentDescription = "Back"
+                    contentDescription = stringResource(R.string.menu_back)
                 )
             }
         },
         actions = {
-            if (helpUrl != null) {
+            // The help pages are the original project's website, which shows
+            // its name instead of SHITARI's, so the button stays hidden for them.
+            if (helpUrl != null && !helpUrl.contains("kvaesitso.mm20.de")) {
                 IconButton(onClick = {
                     CustomTabsIntent.Builder()
                         .setDefaultColorSchemeParams(
@@ -200,3 +218,5 @@ private fun PreferenceScreenTopBar(
         scrollBehavior = scrollBehavior,
     )
 }
+
+private val TitleInset = 14.dp

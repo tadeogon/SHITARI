@@ -87,18 +87,6 @@ fun HomescreenSettingsScreen() {
 
     PreferenceScreen(title = stringResource(id = R.string.preference_screen_homescreen)) {
         item {
-            PreferenceCategory {
-                SwitchPreference(
-                    title = stringResource(R.string.preference_layout_fixed_rotation),
-                    summary = stringResource(R.string.preference_layout_fixed_rotation_summary),
-                    value = fixedRotation == true,
-                    onValueChanged = {
-                        viewModel.setFixedRotation(it)
-                    },
-                )
-            }
-        }
-        item {
             PreferenceCategory(
                 title = stringResource(id = R.string.preference_category_widgets)
             ) {
@@ -277,6 +265,18 @@ fun HomescreenSettingsScreen() {
                     onValueChanged = {
                         viewModel.setHideNavBar(it)
                     }
+                )
+            }
+        }
+        item {
+            PreferenceCategory {
+                SwitchPreference(
+                    title = stringResource(R.string.preference_layout_fixed_rotation),
+                    summary = stringResource(R.string.preference_layout_fixed_rotation_summary),
+                    value = fixedRotation == true,
+                    onValueChanged = {
+                        viewModel.setFixedRotation(it)
+                    },
                 )
             }
         }

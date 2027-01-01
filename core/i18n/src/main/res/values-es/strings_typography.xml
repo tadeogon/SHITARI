@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="typography_name_rounded">Redondeada</string>
+    <string name="typography_name_system">Del sistema</string>
+    <string name="typography_name_serif">Con serifa</string>
+    <string name="typography_name_monospace">Monoespaciada</string>
+</resources>

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.searchactions
 
+import de.mm20.launcher2.ui.component.SheetGroup
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -56,7 +57,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import de.mm20.launcher2.ui.component.Switch
 import androidx.compose.material3.Text
 import de.mm20.launcher2.ui.component.TextButton
 import androidx.compose.material3.ToggleButton
@@ -770,7 +771,7 @@ fun CustomizeCustomIntent(viewModel: EditSearchActionSheetVM) {
         }
 
         Text(
-            text = "Query",
+            text = stringResource(R.string.search_action_query),
             modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
             style = MaterialTheme.typography.titleSmall,
         )
@@ -873,7 +874,7 @@ fun CustomizeCustomIntent(viewModel: EditSearchActionSheetVM) {
         )
 
         Text(
-            text = "Base intent",
+            text = stringResource(R.string.search_action_base_intent),
             modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
             style = MaterialTheme.typography.titleSmall,
         )
@@ -1049,7 +1050,7 @@ fun PickIcon(viewModel: EditSearchActionSheetVM) {
                 ) {
                     Text(
                         modifier = Modifier.padding(end = 16.dp),
-                        text = "Monochrome",
+                        text = stringResource(R.string.search_action_monochrome),
                         textAlign = TextAlign.End,
                         style = MaterialTheme.typography.labelMedium,
                     )

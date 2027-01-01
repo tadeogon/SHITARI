@@ -143,9 +143,9 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
         if (searchable.launch(context, bundle)) {
             reportUsage(searchable)
             return true
-        } else if (searchable is Application || searchable is AppShortcut) {
-            favoritesService.reset(searchable)
         }
+        // Don't touch the favorites here: an app can't be launched while it is being updated, and
+        // the ones that are really gone are removed when the favorites are loaded.
         return false
     }
 

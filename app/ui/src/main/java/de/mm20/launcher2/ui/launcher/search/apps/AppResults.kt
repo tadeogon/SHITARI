@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.ui.R
@@ -226,7 +227,7 @@ fun LazyListScope.AppResults(
             var offset = 0
             groupedApps.forEachIndexed { groupIndex, group ->
                 item(
-                    key = "apps-group-header-$groupIndex",
+                    key = "apps-group-header-${group.title}",
                     contentType = { "apps-group-header" },
                 ) {
                     AppGroupHeader(title = group.title, reverse = reverse)
@@ -234,7 +235,7 @@ fun LazyListScope.AppResults(
                 val groupOffset = offset
                 val localSelectedIndex = selectedIndex - groupOffset
                 ListResults(
-                    key = "apps-group-$groupIndex",
+                    key = "apps-group-${group.title}",
                     items = group.apps,
                     selectedIndex = if (localSelectedIndex in group.apps.indices) localSelectedIndex else -1,
                     itemContent = { app, showDetails, index ->
@@ -282,13 +283,13 @@ fun LazyListScope.AppResults(
             )
             groupedApps.forEachIndexed { groupIndex, group ->
                 item(
-                    key = "apps-group-header-$groupIndex",
+                    key = "apps-group-header-${group.title}",
                     contentType = { "apps-group-header" },
                 ) {
                     AppGroupHeader(title = group.title, reverse = reverse)
                 }
                 GridResults(
-                    key = "apps-group-$groupIndex",
+                    key = "apps-group-${group.title}",
                     items = group.apps,
                     itemContent = {
                         GridItem(
@@ -331,10 +332,10 @@ private fun AppGroupHeader(title: String, reverse: Boolean) {
             .padding(
                 start = 16.dp,
                 end = 16.dp,
-                top = if (reverse) 4.dp else 12.dp,
-                bottom = if (reverse) 12.dp else 4.dp,
+                top = if (reverse) 4.dp else 14.dp,
+                bottom = if (reverse) 14.dp else 6.dp,
             ),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, lineHeight = 22.sp),
+        color = MaterialTheme.colorScheme.onSurface,
     )
 }

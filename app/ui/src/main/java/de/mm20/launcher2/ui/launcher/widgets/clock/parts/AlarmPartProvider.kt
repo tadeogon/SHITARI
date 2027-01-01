@@ -80,28 +80,14 @@ class AlarmPartProvider : PartProvider {
 
             if (!compactLayout) {
 
-                TextButton(
+                ClockLine(
+                    icon = R.drawable.alarm_24px,
+                    text = DateUtils.getRelativeTimeSpanString(it, time, DateUtils.MINUTE_IN_MILLIS)
+                        .toString(),
                     onClick = {
                         context.tryStartActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS))
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = LocalContentColor.current
-                    )
-                ) {
-                    Icon(
-                        painterResource(R.drawable.alarm_24px),
-                        contentDescription = null
-                    )
-                    Text(
-                        modifier = Modifier.padding(start = 12.dp),
-                        text = DateUtils.getRelativeTimeSpanString(
-                            it,
-                            time,
-                            DateUtils.MINUTE_IN_MILLIS
-                        )
-                            .toString(),
-                    )
-                }
+                )
             } else {
                 TextButton(
                     onClick = {

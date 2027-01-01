@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_niagara_letter_preview">Vista previa de la letra</string>
+    <string name="preference_niagara_letter_preview_summary">Al deslizar por el abecedario ves las apps de esa letra; soltá el dedo sobre una para abrirla</string>
+    <string name="preference_niagara_alphabet_left">Abecedario a la izquierda</string>
+    <string name="preference_niagara_alphabet_left_summary">Más cómodo si usás el celular con la mano izquierda</string>
+    <string name="preference_niagara_frequent_apps">Apps más usadas arriba</string>
+    <string name="preference_niagara_frequent_apps_summary">Las 5 apps que más abrís aparecen primero</string>
+    <string name="niagara_more_apps">+%1$d más</string>
+    <string name="niagara_draw_search">Buscar dibujando letras</string>
+    <string name="niagara_draw_hint">Dibujá una letra</string>
+</resources>

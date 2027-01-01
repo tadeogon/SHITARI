@@ -3,6 +3,7 @@ package de.mm20.launcher2.ui.launcher.widgets.clock.parts
 import android.app.PendingIntent
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -14,8 +15,10 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -146,89 +149,80 @@ class MusicPartProvider : PartProvider, KoinComponent {
             }
         }
         if (!compactLayout) {
-            Column(
-                modifier = Modifier.padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Ltr
             ) {
-                Column(
+                Row(
                     modifier = Modifier
-                        .combinedClickable(
-                            onClick = {
-                                try {
-                                    musicService.openPlayer()?.sendWithBackgroundPermission(context)
-                                } catch (e: PendingIntent.CanceledException) {
-                                }
-                            },
-                            onLongClick = {
-                                musicService.openPlayerChooser(context)
-                            }
-                        ),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .widthIn(max = 440.dp)
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    title?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                    artist?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-                CompositionLocalProvider(
-                    LocalLayoutDirection provides LayoutDirection.Ltr
-                ) {
-                    Row {
-                        if (supportedActions.skipToPrevious) {
-                            IconButton(onClick = { musicService.previous() }) {
-                                Icon(
-                                    painterResource(R.drawable.skip_previous_24px),
-                                    contentDescription = stringResource(R.string.music_widget_previous_track)
-                                )
-                            }
-                        }
-                        IconButton(onClick = { musicService.togglePause() }) {
-                            AnimatedContent(
-                                state == PlaybackState.Playing,
-                                transitionSpec = {
-                                    fadeIn().togetherWith(fadeOut())
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .combinedClickable(
+                                interactionSource = null,
+                                indication = null,
+                                onClick = {
+                                    try {
+                                        musicService.openPlayer()
+                                            ?.sendWithBackgroundPermission(context)
+                                    } catch (e: PendingIntent.CanceledException) {
+                                        CrashReporter.logException(e)
+                                    }
                                 },
-                                modifier = Modifier.rotate(
-                                    animateFloatAsState(
-                                        if (state == PlaybackState.Playing) 90f else 0f
-                                    ).value
-                                )
-                            ) {
-                                if (it) {
-                                    Icon(
-                                        painterResource(R.drawable.pause_24px),
-                                        stringResource(R.string.music_widget_pause),
-                                        modifier = Modifier.rotate(-90f)
-                                    )
-                                } else {
-                                    Icon(
-                                        painterResource(R.drawable.play_arrow_24px),
-                                        stringResource(R.string.music_widget_play),
-                                    )
+                                onLongClick = {
+                                    musicService.openPlayerChooser(context)
                                 }
-                            }
+                            ),
+                    ) {
+                        title?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                        if (supportedActions.skipToPrevious) {
-                            IconButton(onClick = { musicService.next() }) {
-                                Icon(
-                                    painterResource(R.drawable.skip_next_24px),
-                                    contentDescription = stringResource(R.string.music_widget_next_track)
-                                )
-                            }
+                        artist?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = LocalContentColor.current.copy(
+                                    alpha = LocalContentColor.current.alpha * 0.72f
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    if (supportedActions.skipToPrevious) {
+                        IconButton(onClick = { musicService.previous() }) {
+                            Icon(
+                                painterResource(R.drawable.skip_previous_24px),
+                                contentDescription = stringResource(R.string.music_widget_previous_track)
+                            )
+                        }
+                    }
+                    IconButton(onClick = { musicService.togglePause() }) {
+                        Crossfade(state == PlaybackState.Playing) { playing ->
+                            Icon(
+                                painterResource(
+                                    if (playing) R.drawable.pause_24px else R.drawable.play_arrow_24px
+                                ),
+                                stringResource(
+                                    if (playing) R.string.music_widget_pause else R.string.music_widget_play
+                                ),
+                            )
+                        }
+                    }
+                    if (supportedActions.skipToNext) {
+                        IconButton(onClick = { musicService.next() }) {
+                            Icon(
+                                painterResource(R.drawable.skip_next_24px),
+                                contentDescription = stringResource(R.string.music_widget_next_track)
+                            )
                         }
                     }
                 }

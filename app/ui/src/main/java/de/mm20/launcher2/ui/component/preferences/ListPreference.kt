@@ -1,19 +1,28 @@
 package de.mm20.launcher2.ui.component.preferences
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.component.BottomDialog
+import de.mm20.launcher2.ui.theme.card
 
 @Composable
 fun <T> ListPreference(
@@ -23,7 +32,7 @@ fun <T> ListPreference(
     items: List<ListPreferenceItem<T>>,
     value: T,
     summary: String? = items.firstOrNull { value == it.value }?.label,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
+    containerColor: Color = MaterialTheme.colorScheme.card,
     onValueChanged: (T) -> Unit,
     enabled: Boolean = true,
     itemLabel: @Composable RowScope.(item: ListPreferenceItem<T>) -> Unit = {
@@ -45,62 +54,53 @@ fun <T> ListPreference(
         }
     )
     if (showDialog) {
-        Dialog(onDismissRequest = { showDialog = false }) {
-            Surface(
-                tonalElevation = 16.dp,
-                shadowElevation = 16.dp,
-                shape = MaterialTheme.shapes.extraLarge,
+        BottomDialog(
+            title = title,
+            onDismissRequest = { showDialog = false },
+        ) {
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 16.dp),
+                    .selectableGroup()
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(
-                            start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp
-                        )
-                    )
-                    LazyColumn(
+                items(items) {
+                    val selected = it.value == value
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 16.dp)
-                    ) {
-                        items(items) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        onValueChanged(it.value)
-                                        showDialog = false
-                                    }
-                                    .padding(
-                                        start = 16.dp,
-                                        top = 16.dp,
-                                        bottom = 16.dp,
-                                        end = 24.dp
-                                    )
-                            ) {
-                                RadioButton(
-                                    selected = it.value == value,
-                                    onClick = null,
-                                    modifier = Modifier
-                                        .padding(end = 16.dp)
-                                )
-                                CompositionLocalProvider(
-                                    LocalTextStyle provides MaterialTheme.typography.titleMedium
-                                ) {
-                                    itemLabel(it)
-                                }
+                            .selectable(selected = selected, role = Role.RadioButton) {
+                                onValueChanged(it.value)
+                                showDialog = false
                             }
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = 24.dp, vertical = 14.dp)
+                    ) {
+                        CompositionLocalProvider(
+                            LocalTextStyle provides if (selected) {
+                                MaterialTheme.typography.titleMediumEmphasized
+                            } else {
+                                MaterialTheme.typography.titleMedium
+                            },
+                            LocalContentColor provides if (selected) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        ) {
+                            itemLabel(it)
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        if (selected) {
+                            Icon(
+                                painter = painterResource(R.drawable.check_24px),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 16.dp),
+                            )
                         }
                     }
                 }
-
             }
         }
     }

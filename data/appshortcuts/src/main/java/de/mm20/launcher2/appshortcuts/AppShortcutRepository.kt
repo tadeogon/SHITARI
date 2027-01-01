@@ -225,7 +225,15 @@ internal class AppShortcutRepositoryImpl(
                     LauncherApps.ShortcutQuery.FLAG_MATCH_CACHED or
                     LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED_BY_ANY_LAUNCHER
         )
-        val result = launcherApps.getShortcuts(shortcutQuery, Process.myUserHandle()) ?: emptyList()
+        val result = try {
+            launcherApps.getShortcuts(shortcutQuery, Process.myUserHandle()) ?: emptyList()
+        } catch (e: IllegalStateException) {
+            // User is locked, e.g. right after a reboot
+            emptyList()
+        } catch (e: SecurityException) {
+            // SHITARI is no longer the default launcher
+            emptyList()
+        }
         val normalized = result.mapNotNull {
             if ("${it.`package`}:${it.userHandle.getSerialNumber(context)}" in blocklist) return@mapNotNull null
             NormalizedShortcut(

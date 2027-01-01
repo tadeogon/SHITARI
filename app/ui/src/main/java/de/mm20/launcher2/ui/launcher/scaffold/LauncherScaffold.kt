@@ -46,8 +46,8 @@ import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.waterfall
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -66,14 +66,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -85,6 +86,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -116,14 +118,10 @@ import de.mm20.launcher2.ui.launcher.search.SearchVM
 import de.mm20.launcher2.ui.launcher.search.filters.KeyboardFilterBar
 import de.mm20.launcher2.ui.launcher.searchbar.LauncherSearchBar
 import de.mm20.launcher2.ui.theme.transparency.transparency
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.absoluteValue
@@ -202,6 +200,16 @@ internal data class ScaffoldConfiguration(
     )
 
     /**
+     * The pages and gestures of this configuration, without colors and other looks.
+     * As long as this doesn't change, an open page stays open.
+     */
+    val structure: List<Any?>
+        get() = listOf(
+            homeComponent, searchComponent, swipeUp, swipeDown, swipeLeft, swipeRight,
+            doubleTap, longPress, homeButton, searchBarPosition,
+        )
+
+    /**
      * Returns true if the given config prevents the user from accessing search or settings,
      * so that the user is locked out and the launcher is soft-bricked
      */
@@ -244,7 +252,8 @@ enum class Gesture(val orientation: Orientation?) {
 }
 
 internal class LauncherScaffoldState(
-    private val config: ScaffoldConfiguration,
+    // Not called "config": property initializers would read this one, which never changes.
+    initialConfig: ScaffoldConfiguration,
     val size: Size,
     private val touchSlop: Float,
     /**
@@ -263,7 +272,25 @@ internal class LauncherScaffoldState(
     initialIsLocked: Boolean = false,
     initialIsSearchBarHidden: Boolean = false,
 ) {
+    /**
+     * May only be replaced by a config with the same [ScaffoldConfiguration.structure].
+     */
+    var config by mutableStateOf(initialConfig)
+
     var onSearchRequested: ((NiagaraTrigger) -> Unit)? = null
+
+    /**
+     * Set once the current drag already asked for the Niagara overlay. Without it,
+     * every drag event of the same swipe (≈120 per second) would ask again.
+     * It also expires on its own after a short time, in case a drag never reports
+     * its end.
+     */
+    private var searchRequestedThisDrag = false
+    private var searchRequestedAt = 0L
+
+    private val isSearchRequestPending: Boolean
+        get() = searchRequestedThisDrag &&
+                android.os.SystemClock.uptimeMillis() - searchRequestedAt < 1500L
 
     private val rubberbandAnimationController = RubberbandScaffoldAnimationController(
         rubberbandThreshold = rubberbandThreshold,
@@ -398,6 +425,7 @@ internal class LauncherScaffoldState(
             }
         } else {
             when (config.homeComponent.isAtBottom.value) {
+                true if config.homeComponent.isContentBehindBottomBar -> SearchBarLevel.Raised
                 true if config.homeComponent.drawBackground -> SearchBarLevel.Active
                 true -> SearchBarLevel.Resting
                 false -> SearchBarLevel.Raised
@@ -489,12 +517,14 @@ internal class LauncherScaffoldState(
     suspend fun onDragStarted() {
         if (isLocked || currentZOffset > 0f) return
         isDragged = true
+        searchRequestedThisDrag = false
         offsetAnimatable.stop()
     }
 
 
     fun onDrag(offset: Offset) {
         if (isLocked || currentZOffset > 0f) return
+        if (isSearchRequestPending) return
         if (currentGesture == null || (!isSettledOnSecondaryPage && currentOffset.x.absoluteValue <= touchSlop && currentOffset.y.absoluteValue <= touchSlop)) {
             currentGesture = getSwipeDirection(config, offset)
         }
@@ -509,6 +539,8 @@ internal class LauncherScaffoldState(
         if (gesture.component is SearchComponent && onSearchRequested != null) {
             currentOffset3D = Offset3D.Zero
             currentGesture = null
+            searchRequestedThisDrag = true
+            searchRequestedAt = android.os.SystemClock.uptimeMillis()
             onSearchRequested?.invoke(NiagaraTrigger.SwipeDown)
             return
         }
@@ -586,7 +618,10 @@ internal class LauncherScaffoldState(
      */
     suspend fun onDragStopped(velocity: Velocity, disallowPageChange: Boolean = false) {
         isDragged = false
+        val searchWasRequested = isSearchRequestPending
+        searchRequestedThisDrag = false
         if (isLocked || currentZOffset > 0f) return
+        if (searchWasRequested) return
 
         val draggedGesture = currentGesture?.let { config[it] }
         if (draggedGesture?.component is SearchComponent && onSearchRequested != null) {
@@ -647,7 +682,8 @@ internal class LauncherScaffoldState(
 
 
         val settleTarget = currentOffset3D.copy(x = targetOffset.x, y = targetOffset.y)
-        if (didPageChange) {
+        // If this drag cut off a transition, the pages never learned how it ended.
+        if (didPageChange || isTransitionUnfinished) {
             transitionToPage(
                 targetPage = if (isSettledOnSecondaryPage) ScaffoldPage.Secondary else ScaffoldPage.Home,
                 component = gesture.component,
@@ -685,7 +721,9 @@ internal class LauncherScaffoldState(
             onSearchRequested?.invoke(NiagaraTrigger.SearchBar)
             return
         }
-        if (currentComponent is SearchComponent) return
+        // While search is still animating closed, a tap has to open it again. Ignoring it would
+        // leave the keyboard open on the home page, typing into a search that isn't visible.
+        if (currentComponent is SearchComponent && lastTargetPage == ScaffoldPage.Secondary) return
         openSearch()
     }
 
@@ -718,7 +756,7 @@ internal class LauncherScaffoldState(
         val anim = currentAnimation ?: return
 
         when (gesture) {
-            Gesture.TapSearchBar, Gesture.DoubleTap, Gesture.LongPress -> {
+            Gesture.TapSearchBar, Gesture.DoubleTap, Gesture.LongPress, Gesture.HomeButton -> {
                 currentOffset3D = Offset3D(z = progress)
             }
 
@@ -847,11 +885,24 @@ internal class LauncherScaffoldState(
         }
     }
 
+    /**
+     * The page that the most recent transition leads to, whether it is still running or not.
+     */
+    private var lastTargetPage =
+        if (initialGesture != null) ScaffoldPage.Secondary else ScaffoldPage.Home
+
+    /**
+     * True while a transition is running, and also after a new drag has cut it off.
+     */
+    private var isTransitionUnfinished = false
+
     private suspend fun transitionToPage(
         targetPage: ScaffoldPage,
         component: ScaffoldComponent,
         animate: suspend () -> Unit,
     ) = withContext(NonCancellable) {
+        lastTargetPage = targetPage
+        isTransitionUnfinished = true
         when (targetPage) {
             ScaffoldPage.Secondary -> {
                 config.homeComponent.onPreDismiss(this@LauncherScaffoldState)
@@ -880,6 +931,7 @@ internal class LauncherScaffoldState(
                 secondaryPageSearchBarOffset = 0f
             }
         }
+        isTransitionUnfinished = false
     }
 
     private suspend fun openSearch() {
@@ -906,8 +958,11 @@ internal class LauncherScaffoldState(
             return
         }
         isOpeningSearch = true
-        navigateToPage(gesture)
-        isOpeningSearch = false
+        try {
+            navigateToPage(gesture)
+        } finally {
+            isOpeningSearch = false
+        }
     }
 
     suspend fun navigateToPage(gesture: Gesture) {
@@ -1020,6 +1075,7 @@ internal fun LauncherScaffold(
     config: ScaffoldConfiguration,
     onOpenNiagara: (() -> Unit)? = null,
     onSearchRequested: ((NiagaraTrigger) -> Unit)? = null,
+    isCovered: () -> Boolean = { false },
 ) {
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -1042,10 +1098,11 @@ internal fun LauncherScaffold(
     val filterBarItems by searchVM.filterBarItems.collectAsState(emptyList())
     val launchOnEnter by searchVM.launchOnEnter.collectAsState(false)
 
-    val hazeState = rememberHazeState()
 
     BoxWithConstraints(
-        modifier = modifier,
+        modifier = modifier.drawWithContent {
+            if (!isCovered()) drawContent()
+        },
     ) {
         val width = this.maxWidth
         val height = this.maxHeight
@@ -1066,7 +1123,7 @@ internal fun LauncherScaffold(
 
         val state =
             rememberSaveable(
-                widthPx, heightPx, touchSlop, rubberbandThreshold, minFlingVelocity, config,
+                widthPx, heightPx, touchSlop, rubberbandThreshold, minFlingVelocity, config.structure,
                 saver = listSaver(
                     save = {
                         listOf(
@@ -1077,7 +1134,7 @@ internal fun LauncherScaffold(
                     },
                     restore = {
                         LauncherScaffoldState(
-                            config = config,
+                            initialConfig = config,
                             size = Size(widthPx, heightPx),
                             touchSlop = touchSlop,
                             rubberbandThreshold = rubberbandThreshold,
@@ -1094,7 +1151,7 @@ internal fun LauncherScaffold(
                 )
             ) {
                 LauncherScaffoldState(
-                    config = config,
+                    initialConfig = config,
                     size = Size(widthPx, heightPx),
                     touchSlop = touchSlop,
                     rubberbandThreshold = rubberbandThreshold,
@@ -1107,6 +1164,7 @@ internal fun LauncherScaffold(
             }
 
         SideEffect {
+            state.config = config
             state.onSearchRequested = onSearchRequested?.let { request ->
                 { trigger ->
                     scope.launch {
@@ -1132,26 +1190,42 @@ internal fun LauncherScaffold(
             }
         }
 
+        // The keyboard must never be open for a search that isn't visible.
+        LaunchedEffect(state, state.isSearchBarFocused, state.currentGesture == null) {
+            if (state.isSearchBarFocused && state.currentGesture == null) {
+                delay(300)
+                scope.launch { state.onSearchBarTap() }
+            }
+        }
+
         val searchBarHeight by animateDpAsState(
             if (state.isSearchBarHidden) 0.dp
             else if (searchActions.isEmpty()) 56.dp
             else 104.dp
         )
 
-        val isFilterBarVisible =
-            (state.currentProgress == 1f && state.currentComponent is SearchComponent ||
-                    state.currentProgress == 0f && config.homeComponent is SearchComponent) &&
-                    filterBar && WindowInsets.isImeVisible
+        // derivedStateOf: reading the progress directly would recompose the whole
+        // scaffold on every frame of a gesture.
+        val isSearchSettled by remember(state) {
+            derivedStateOf {
+                state.currentProgress == 1f && state.currentComponent is SearchComponent ||
+                        state.currentProgress == 0f && state.config.homeComponent is SearchComponent
+            }
+        }
+        val isFilterBarVisible = isSearchSettled && filterBar && WindowInsets.isImeVisible
 
+        // Only follow the keyboard frame by frame while there is a filter bar to move.
+        val imeProgress = if (isFilterBarVisible) {
+            val imeCurrent = WindowInsets.ime.getBottom(density).toFloat()
+            val imeSource = WindowInsets.imeAnimationSource.getBottom(density).toFloat()
+            val imeTarget = WindowInsets.imeAnimationTarget.getBottom(density).toFloat()
+            (imeCurrent / (imeSource - imeTarget).absoluteValue
+                .coerceAtLeast(imeCurrent)
+                .coerceAtLeast(1f))
+                .coerceIn(0f, 1f)
+        } else 0f
 
-        val imeCurrent = WindowInsets.ime.getBottom(LocalDensity.current).toFloat()
-        val imeSource = WindowInsets.imeAnimationSource.getBottom(LocalDensity.current).toFloat()
-        val imeTarget = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current).toFloat()
-        val imeProgress = (imeCurrent /
-                (imeSource - imeTarget).absoluteValue.coerceAtLeast(imeCurrent))
-            .coerceIn(0f, 1f)
-
-        val filterBarHeight by animateDpAsState(if (isFilterBarVisible) imeProgress * 50.dp else 0.dp)
+        val filterBarHeight by animateDpAsState(imeProgress * 50.dp)
 
         LaunchedEffect(state) {
             config.homeComponent.onPreActivate(state)
@@ -1161,7 +1235,7 @@ internal fun LauncherScaffold(
 
             lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 try {
-                    if (activity.pauseTime > 0L && System.currentTimeMillis() - activity.pauseTime < 50L && activity.isNewIntent) {
+                    if (activity.pauseTime > 0L && System.currentTimeMillis() - activity.pauseTime < HomePressWindow && activity.isNewIntent) {
                         if (!state.isLocked) {
                             if (state.currentProgress > 0f) {
                                 state.onPredictiveBackEnd()
@@ -1215,7 +1289,10 @@ internal fun LauncherScaffold(
             WallpaperBlur { (maxRadius * state.currentProgress).toInt() }
         }
 
-        if (!config.finishOnBack || state.currentProgress > 0) {
+        val canGoBack by remember(state) {
+            derivedStateOf { !state.config.finishOnBack || state.currentProgress > 0f }
+        }
+        if (canGoBack) {
             PredictiveBackHandler {
                 try {
                     state.lock()
@@ -1295,7 +1372,6 @@ internal fun LauncherScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState)
                 .nestedScroll(nestedScrollConnection)
                 .draggable2D(
                     state = rememberDraggable2DState {
@@ -1494,10 +1570,12 @@ internal fun LauncherScaffold(
                     )
                 }
             }
-            if (onOpenNiagara != null &&
-                state.currentProgress == 0f &&
-                !state.isSearchBarFocused
-            ) {
+            // derivedStateOf: only recompose when the handle appears or disappears,
+            // not on every frame of a page swipe.
+            val showNiagaraHandle by remember(state) {
+                derivedStateOf { state.currentProgress == 0f && !state.isSearchBarFocused }
+            }
+            if (onOpenNiagara != null && showNiagaraHandle) {
                 NiagaraEdgeHandle(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
@@ -1516,20 +1594,16 @@ internal fun LauncherScaffold(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
         ) {
+            // Se desvanece en vez de cortar: el contenido se pierde debajo de la barra.
+            val page = MaterialTheme.colorScheme.surfaceContainer
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeBlur(
-                        input = HazeInput.Backdrop(hazeState),
-                        style = HazeBlurStyle {
-                            blurEnabled(isAtLeastApiLevel(33))
-                            blurRadius(4.dp)
-                        }
-                    )
                     .background(
-                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = MaterialTheme.transparency.background),
+                        Brush.verticalGradient(0f to page, 0.55f to page.copy(alpha = 0.92f), 1f to page.copy(alpha = 0f))
                     )
                     .statusBarsPadding()
+                    .padding(bottom = 14.dp)
             )
         }
         AnimatedVisibility(
@@ -1540,17 +1614,13 @@ internal fun LauncherScaffold(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
         ) {
+            // Se desvanece en vez de cortar: el contenido se pierde debajo de la barra.
+            val page = MaterialTheme.colorScheme.surfaceContainer
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeBlur(
-                        input = HazeInput.Backdrop(hazeState),
-                        style = HazeBlurStyle {
-                            blurRadius(4.dp)
-                        }
-                    )
                     .background(
-                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = MaterialTheme.transparency.background)
+                        Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.6f to page.copy(alpha = 0.85f), 1f to page)
                     )
                     .navigationBarsPadding()
             )
@@ -1566,7 +1636,7 @@ private fun SecondaryPage(
     insets: PaddingValues,
 ) {
 
-    val components = remember(config) {
+    val components = remember(config.structure) {
         setOfNotNull(
             config.swipeUp?.component,
             config.swipeDown?.component,
@@ -1579,7 +1649,7 @@ private fun SecondaryPage(
         )
     }
 
-    val composables = remember(config) {
+    val composables = remember(components) {
         components.associateWith {
             movableContentOf<Modifier, PaddingValues, LauncherScaffoldState> { modifier, insets, state ->
                 it.Component(
@@ -1600,6 +1670,7 @@ private fun SecondaryPage(
             .secondaryPageAnimation(
                 state,
                 config.backgroundColor.copy(alpha = MaterialTheme.transparency.background),
+                MaterialTheme.shapes.extraLarge,
             )
         val composable = composables[component]
 
@@ -1676,16 +1747,23 @@ private fun Modifier.homePageAnimation(
 private fun Modifier.secondaryPageAnimation(
     state: LauncherScaffoldState,
     backgroundColor: Color,
+    shape: CornerBasedShape,
 ): Modifier {
     val dir = state.currentGesture ?: return this
     val component = state.currentComponent ?: return this
 
-    val background =
-        if (component.drawBackground) backgroundColor.copy(alpha = backgroundColor.alpha * state.currentProgress) else Color.Transparent
+    // The progress is only read while drawing, so that a gesture doesn't recompose the page.
+    val background = if (component.drawBackground) {
+        Modifier.drawBehind {
+            drawRect(
+                backgroundColor,
+                alpha = state.currentProgress.coerceIn(0f, 1f),
+            )
+        }
+    } else Modifier
 
     if (state.currentAnimation == ScaffoldAnimation.Rubberband) {
-        return this then Modifier
-            .background(background)
+        return this then background
             .graphicsLayer {
                 translationX =
                     if (dir.orientation == Orientation.Horizontal) state.currentOffset.x else 0f
@@ -1702,8 +1780,7 @@ private fun Modifier.secondaryPageAnimation(
 
     }
     if (state.currentAnimation == ScaffoldAnimation.ZoomIn) {
-        return this then Modifier
-            .background(background)
+        return this then background
             .graphicsLayer {
                 scaleX = 1f - ((1f - state.currentProgress) * 0.03f)
                 scaleY = 1f - ((1f - state.currentProgress) * 0.03f)
@@ -1727,35 +1804,26 @@ private fun Modifier.secondaryPageAnimation(
                 y = if (state.currentGesture?.orientation == Orientation.Vertical) state.currentOffset.y.toInt() else 0
             )
         }
-        .composed {
-            val shape = MaterialTheme.shapes.extraLarge.let {
-                if (state.currentProgress < 0.95f) {
-                    it
-                } else {
-                    val density = LocalDensity.current
-                    val p = 1f - ((state.currentProgress - 0.95f) * 20f).coerceIn(0f, 1f)
-                    if (it is CutCornerShape) {
-                        CutCornerShape(
-                            topStart = it.topStart.toPx(state.size, density) * p,
-                            topEnd = it.topEnd.toPx(state.size, density) * p,
-                            bottomEnd = it.bottomEnd.toPx(state.size, density) * p,
-                            bottomStart = it.bottomStart.toPx(state.size, density) * p,
-                        )
-                    } else {
-                        RoundedCornerShape(
-                            topStart = it.topStart.toPx(state.size, density) * p,
-                            topEnd = it.topEnd.toPx(state.size, density) * p,
-                            bottomEnd = it.bottomEnd.toPx(state.size, density) * p,
-                            bottomStart = it.bottomStart.toPx(state.size, density) * p,
-                        )
-                    }
-                }
-            }
+        .graphicsLayer {
+            // Rounded while the page moves, square once it covers the screen.
+            val p = 1f - ((state.currentProgress - 0.95f) * 20f).coerceIn(0f, 1f)
+            clip = p > 0f
+            this.shape = if (p > 0f) shape.scaled(p, size, this) else RectangleShape
+        } then background
+}
 
-            Modifier
-                .background(background, shape)
-                .clip(shape)
-        }
+/**
+ * This shape with its corners multiplied by [factor].
+ */
+private fun CornerBasedShape.scaled(factor: Float, size: Size, density: Density): Shape {
+    if (factor == 1f) return this
+    fun CornerSize.scaled() = CornerSize(toPx(size, density) * factor)
+    return copy(
+        topStart = topStart.scaled(),
+        topEnd = topEnd.scaled(),
+        bottomEnd = bottomEnd.scaled(),
+        bottomStart = bottomStart.scaled(),
+    )
 }
 
 private fun Modifier.searchBarAnimation(
@@ -1768,28 +1836,31 @@ private fun Modifier.searchBarAnimation(
     val component = state.currentComponent
     val anim = state.currentAnimation
 
-    val progress = if (anim == ScaffoldAnimation.Rubberband) {
-        (state.currentProgress * 2f).coerceAtMost(1f)
-    } else {
-        state.currentProgress
-    }
-
-    val systemBarInset =
-        if (config.searchBarPosition == SearchBarPosition.Top) insets.calculateTopPadding() else insets.calculateBottomPadding()
-
-    val offset = if (config.searchBarStyle == SearchBarStyle.Hidden) {
-        offsetFactor * (1 - progress).pow(2) * (128.dp + systemBarInset)
-    } else {
-        0.dp
-    }
-
-    val modifier =
-        if (component?.showSearchBar == false && config.searchBarStyle == SearchBarStyle.Hidden) {
-            Modifier.alpha(0f)
-        } else {
-            Modifier.offset(y = offset)
+    val modifier = when {
+        config.searchBarStyle != SearchBarStyle.Hidden -> Modifier
+        component?.showSearchBar == false -> Modifier.alpha(0f)
+        else -> Modifier.offset {
+            val progress = if (anim == ScaffoldAnimation.Rubberband) {
+                (state.currentProgress * 2f).coerceAtMost(1f)
+            } else {
+                state.currentProgress
+            }
+            val systemBarInset =
+                if (config.searchBarPosition == SearchBarPosition.Top) insets.calculateTopPadding()
+                else insets.calculateBottomPadding()
+            IntOffset(
+                x = 0,
+                y = (offsetFactor * (1 - progress).pow(2) * (128.dp + systemBarInset)).roundToPx(),
+            )
         }
+    }
 
     return this then (component?.searchBarModifier(state, modifier)
         ?: modifier) then Modifier.padding(insets)
 }
+
+/**
+ * Pressing home on the launcher itself pauses and resumes it right away. This is the longest pause,
+ * in ms, that still counts as that: a busy phone can take well over 50 ms.
+ */
+private const val HomePressWindow = 300L

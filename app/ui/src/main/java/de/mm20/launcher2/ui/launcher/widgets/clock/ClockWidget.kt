@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.launcher.widgets.clock
 
+import de.mm20.launcher2.ui.component.SheetTitle
+import de.mm20.launcher2.ui.component.SheetGroup
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -28,7 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,13 +49,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.BatteryStatusVisibility
 import de.mm20.launcher2.preferences.ClockWidgetAlignment
+import de.mm20.launcher2.preferences.ClockProgress
 import de.mm20.launcher2.preferences.ClockWidgetColors
+import de.mm20.launcher2.preferences.ClockWidgetHorizontalAlignment
 import de.mm20.launcher2.preferences.ClockWidgetStyle
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
 import de.mm20.launcher2.ui.R
@@ -72,7 +76,11 @@ import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.DigitalClock1
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.DigitalClock2
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.OrbitClock
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.SegmentClock
+import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.StudioClock
+import de.mm20.launcher2.ui.launcher.widgets.clock.parts.DatePartProvider
+import de.mm20.launcher2.ui.launcher.widgets.clock.parts.LocalClockAlignment
 import de.mm20.launcher2.ui.launcher.widgets.clock.parts.PartProvider
+import de.mm20.launcher2.ui.launcher.widgets.clock.parts.horizontal
 import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
 import de.mm20.launcher2.ui.locals.LocalTimeFormat
 import de.mm20.launcher2.ui.settings.clockwidget.ClockWidgetSettingsScreenVM
@@ -91,13 +99,21 @@ fun ClockWidget(
     val clockStyle by viewModel.clockStyle.collectAsState()
     val color by viewModel.color.collectAsState()
     val alignment by viewModel.alignment.collectAsState()
+    val clockSettings: ClockWidgetSettings = koinInject()
+    val customColor by clockSettings.customColor.collectAsState(initial = null)
+    val horizontalAlignment by clockSettings.horizontalAlignment.collectAsState(
+        initial = ClockWidgetHorizontalAlignment.Center
+    )
+    val progress by clockSettings.progress.collectAsState(initial = ClockProgress.Off)
     val time = LocalTime.current
 
     val darkColors =
         color == ClockWidgetColors.Auto && LocalPreferDarkContentOverWallpaper.current || color == ClockWidgetColors.Dark
 
     val contentColor =
-        if (darkColors) {
+        if (customColor != null) {
+            Color(customColor!!)
+        } else if (darkColors) {
             MaterialTheme.colorScheme.primary.atTone(30)
         } else {
             MaterialTheme.colorScheme.primary.atTone(99)
@@ -158,18 +174,23 @@ fun ClockWidget(
                         .then(if (fillScreenHeight) Modifier.weight(1f) else Modifier)
                         .fillMaxWidth()
                         .padding(horizontal = if (compact == true) 0.dp else 24.dp),
-                    contentAlignment = when (alignment) {
-                        ClockWidgetAlignment.Center -> Alignment.Center
-                        ClockWidgetAlignment.Top -> Alignment.TopCenter
-                        else -> Alignment.BottomCenter
+                    contentAlignment = if (compact == true) {
+                        when (alignment) {
+                            ClockWidgetAlignment.Center -> Alignment.Center
+                            ClockWidgetAlignment.Top -> Alignment.TopCenter
+                            else -> Alignment.BottomCenter
+                        }
+                    } else {
+                        clockBoxAlignment(alignment, horizontalAlignment)
                     }
                 ) {
                     CompositionLocalProvider(
-                        LocalContentColor provides contentColor
+                        LocalContentColor provides contentColor,
+                        LocalClockAlignment provides horizontalAlignment,
                     ) {
                         if (compact == false) {
                             Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                                horizontalAlignment = horizontalAlignment.horizontal,
                             ) {
                                 Box(
                                     modifier = Modifier.clickable(
@@ -183,9 +204,17 @@ fun ClockWidget(
                                     Clock(clockStyle, false, darkColors)
                                 }
 
-                                if (partProvider != null) {
+                                ClockProgressBar(
+                                    mode = progress,
+                                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                                )
+
+                                // El reloj afiche ya trae la fecha
+                                val hasPosterDate = (clockStyle as? ClockWidgetStyle.Studio)
+                                    ?.let { it.fit && it.poster } == true
+                                if (partProvider != null && !(hasPosterDate && partProvider is DatePartProvider)) {
                                     DynamicZone(
-                                        modifier = Modifier.padding(bottom = 8.dp),
+                                        modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
                                         compact = false,
                                         provider = partProvider,
                                     )
@@ -248,6 +277,31 @@ fun ClockWidget(
     }
 }
 
+private fun clockBoxAlignment(
+    vertical: ClockWidgetAlignment?,
+    horizontal: ClockWidgetHorizontalAlignment,
+): Alignment {
+    return when (vertical) {
+        ClockWidgetAlignment.Top -> when (horizontal) {
+            ClockWidgetHorizontalAlignment.Start -> Alignment.TopStart
+            ClockWidgetHorizontalAlignment.End -> Alignment.TopEnd
+            else -> Alignment.TopCenter
+        }
+
+        ClockWidgetAlignment.Center -> when (horizontal) {
+            ClockWidgetHorizontalAlignment.Start -> Alignment.CenterStart
+            ClockWidgetHorizontalAlignment.End -> Alignment.CenterEnd
+            else -> Alignment.Center
+        }
+
+        else -> when (horizontal) {
+            ClockWidgetHorizontalAlignment.Start -> Alignment.BottomStart
+            ClockWidgetHorizontalAlignment.End -> Alignment.BottomEnd
+            else -> Alignment.BottomCenter
+        }
+    }
+}
+
 /**
  * @param darkColors: use dark content color / suited for light backgrounds
  */
@@ -263,7 +317,13 @@ fun Clock(
     val clockSettings: ClockWidgetSettings = koinInject()
     val showSeconds by clockSettings.showSeconds.collectAsState(initial = false)
     val monospaced by clockSettings.monospaced.collectAsState(initial = false)
-    val useThemeColor by clockSettings.useThemeColor.collectAsState(initial = false)
+    val themeColorSetting by clockSettings.useThemeColor.collectAsState(initial = false)
+    val customColor by clockSettings.customColor.collectAsState(initial = null)
+    val horizontalAlignment by clockSettings.horizontalAlignment.collectAsState(
+        initial = ClockWidgetHorizontalAlignment.Center
+    )
+    // Un color propio elegido por el usuario tiene prioridad sobre el color del tema
+    val useThemeColor = themeColorSetting && customColor == null
 
 
     val isTwentyFourHours = timeFormat.isTwentyFourHours(context)
@@ -328,6 +388,20 @@ fun Clock(
         )
 
         is ClockWidgetStyle.Custom -> CustomClock(style, compact, useThemeColor, darkColors)
+        is ClockWidgetStyle.Studio -> StudioClock(
+            time = time,
+            style = style,
+            compact = compact,
+            twentyFourHours = isTwentyFourHours,
+            showSeconds = showSeconds,
+            useThemeColor = useThemeColor,
+            darkColors = darkColors,
+            textAlign = if (compact) TextAlign.Center else when (horizontalAlignment) {
+                ClockWidgetHorizontalAlignment.Start -> TextAlign.Start
+                ClockWidgetHorizontalAlignment.End -> TextAlign.End
+                else -> TextAlign.Center
+            },
+        )
         is ClockWidgetStyle.Empty -> {}
         else -> {}
     }
@@ -364,6 +438,11 @@ fun ConfigureClockWidgetSheet(
         val useAccentColor by viewModel.useThemeColor.collectAsState()
         val parts by viewModel.parts.collectAsState()
         val smartspacer by viewModel.useSmartspacer.collectAsState()
+        val customColor by viewModel.customColor.collectAsState()
+        val horizontalAlignment by viewModel.horizontalAlignment.collectAsState()
+        val dateFormat by viewModel.dateFormat.collectAsState()
+        val dateUppercase by viewModel.dateUppercase.collectAsState()
+        val progress by viewModel.progress.collectAsState()
 
         Column(
             modifier = Modifier
@@ -470,7 +549,18 @@ fun ConfigureClockWidgetSheet(
                     )
                 }
             }
-            OutlinedCard(
+            ClockColorSettings(
+                customColor = customColor,
+                onChange = { viewModel.setCustomColor(it) },
+            )
+            val studioStyle = style
+            if (studioStyle is ClockWidgetStyle.Studio) {
+                ClockStudioSettings(
+                    style = studioStyle,
+                    onChange = { viewModel.setClockStyle(it) },
+                )
+            }
+            SheetGroup(
                 modifier = Modifier.padding(top = 16.dp),
             ) {
                 Column(
@@ -494,6 +584,21 @@ fun ConfigureClockWidgetSheet(
                             }
                         )
                     }
+                    AnimatedVisibility(compact == false) {
+                        ListPreference(
+                            title = stringResource(R.string.clock_progress),
+                            icon = R.drawable.timer_24px,
+                            value = progress,
+                            onValueChanged = { viewModel.setProgress(it) },
+                            items = listOf(
+                                stringResource(R.string.clock_progress_off) to ClockProgress.Off,
+                                stringResource(R.string.clock_progress_day) to ClockProgress.Day,
+                                stringResource(R.string.clock_progress_week) to ClockProgress.Week,
+                                stringResource(R.string.clock_progress_month) to ClockProgress.Month,
+                                stringResource(R.string.clock_progress_year) to ClockProgress.Year,
+                            )
+                        )
+                    }
                     AnimatedVisibility(
                         style is ClockWidgetStyle.Digital1 ||
                                 style is ClockWidgetStyle.Digital2 ||
@@ -510,7 +615,7 @@ fun ConfigureClockWidgetSheet(
                     }
                 }
             }
-            OutlinedCard(
+            SheetGroup(
                 modifier = Modifier.padding(top = 16.dp),
             ) {
                 Column(
@@ -614,13 +719,14 @@ fun ConfigureClockWidgetSheet(
                     }
                 }
             }
-            Text(
-                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.secondary,
-                text = stringResource(R.string.preference_clockwidget_dynamic_zone)
-            )
-            OutlinedCard(
+            if (compact == false) {
+                ClockHorizontalAlignmentSettings(
+                    value = horizontalAlignment,
+                    onChange = { viewModel.setHorizontalAlignment(it) },
+                )
+            }
+            SheetTitle(stringResource(R.string.preference_clockwidget_dynamic_zone))
+            SheetGroup(
                 modifier = Modifier,
             ) {
                 Column(
@@ -652,6 +758,16 @@ fun ConfigureClockWidgetSheet(
                                 viewModel.setDatePart(it)
                             }
                         )
+                        AnimatedVisibility(parts?.date == true) {
+                            Column {
+                                ClockDateFormatSettings(
+                                    format = dateFormat,
+                                    uppercase = dateUppercase,
+                                    onFormatChange = { viewModel.setDateFormat(it) },
+                                    onUppercaseChange = { viewModel.setDateUppercase(it) },
+                                )
+                            }
+                        }
                         SwitchPreference(
                             title = stringResource(R.string.preference_clockwidget_music_part),
                             summary = stringResource(R.string.preference_clockwidget_music_part_summary),
@@ -659,6 +775,15 @@ fun ConfigureClockWidgetSheet(
                             value = parts?.music == true,
                             onValueChanged = {
                                 viewModel.setMusicPart(it)
+                            }
+                        )
+                        SwitchPreference(
+                            title = stringResource(R.string.clock_headphones_part),
+                            summary = stringResource(R.string.clock_headphones_part_summary),
+                            icon = R.drawable.music_note_24px,
+                            value = parts?.headphones == true,
+                            onValueChanged = {
+                                viewModel.setHeadphonesPart(it)
                             }
                         )
                         SwitchPreference(

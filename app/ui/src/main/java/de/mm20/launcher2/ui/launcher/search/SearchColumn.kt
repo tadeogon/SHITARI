@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.search
 
+import androidx.compose.runtime.key
 import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedContent
@@ -45,6 +46,7 @@ import de.mm20.launcher2.search.Website
 import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.preferences.AppDrawerGrouping
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults
+import de.mm20.launcher2.ui.launcher.search.apps.BestMatch
 import de.mm20.launcher2.ui.launcher.search.apps.rememberAlphabeticalAppCategories
 import de.mm20.launcher2.ui.launcher.search.apps.rememberAppCategories
 import de.mm20.launcher2.ui.launcher.search.calculator.CalculatorResults
@@ -112,6 +114,7 @@ fun SearchColumn(
     val bestMatch by viewModel.bestMatch
 
     val query by viewModel.searchQuery
+    val showBestMatch by viewModel.showBestMatch.collectAsState(true)
     val isSearchEmpty by viewModel.isSearchEmpty
 
     val missingCalendarPermission by viewModel.missingCalendarPermission.collectAsState(false)
@@ -167,7 +170,8 @@ fun SearchColumn(
     LaunchedEffect(profiles) {
         var previousState: Profile.State? = null
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            viewModel.profileStates.map { it[Profile.Type.Private] }.collect {
+            viewModel.profileStates.collect { states ->
+                val it = states[Profile.Type.Private]
 
                 if (it == previousState) return@collect
                 previousState = it
@@ -175,7 +179,9 @@ fun SearchColumn(
                 viewModel.search("")
 
                 if (it?.locked == false && !it.hidden) {
-                    val index = profiles.indexOfFirst { p -> p.type == Profile.Type.Private }
+                    // The index counts only the profiles that are shown
+                    val index = profiles.filter { p -> states[p.type]?.hidden == false }
+                        .indexOfFirst { p -> p.type == Profile.Type.Private }
                     if (index != -1) {
                         selectedAppProfileIndex = index
                     }
@@ -267,9 +273,23 @@ fun SearchColumn(
                         onSelect = { selectedAppIndex = it },
                     )
                 } else if (!isSearchEmpty || allAppsEnabled) {
+                    // La mejor coincidencia va en grande, separada del resto.
+                    val topApp = viewModel.topApp.value.takeIf { !isSearchEmpty && showBestMatch }
+                    if (topApp != null) {
+                        item(key = "best-match", contentType = "best-match") {
+                            // Sin la clave, el ícono de la app anterior queda un cuadro de más.
+                            key(topApp.key) {
+                                BestMatch(topApp, Modifier.padding(bottom = 8.dp))
+                            }
+                        }
+                    }
                     AppResults(
                         // Versión personal: grupos solo en el cajón (búsqueda vacía)
-                        apps = if (isSearchEmpty) drawerApps else apps,
+                        apps = when {
+                            isSearchEmpty -> drawerApps
+                            topApp != null -> apps.filterNot { it.key == topApp.key }
+                            else -> apps
+                        },
                         groups = if (isSearchEmpty) appGroups else null,
                         highlightedItem = bestMatch as? Application,
                         columns = columns,

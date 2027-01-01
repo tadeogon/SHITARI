@@ -59,6 +59,11 @@ internal object ClockAndWidgetsHomeComponent : ScaffoldComponent() {
         !scrollState.canScrollForward || scrollState.value == 0
     }
 
+    private var clockFillsScreen by mutableStateOf(true)
+
+    override val isContentBehindBottomBar: Boolean
+        get() = !clockFillsScreen && scrollState.canScrollForward
+
     override val drawBackground: Boolean = false
 
     // In note widget
@@ -78,6 +83,7 @@ internal object ClockAndWidgetsHomeComponent : ScaffoldComponent() {
         val fillHeight by clockWidgetSettings.fillHeight.collectAsState(null)
 
         if (fillHeight == null) return
+        LaunchedEffect(fillHeight) { clockFillsScreen = fillHeight == true }
 
         val topPadding by animateDpAsState(if (editMode) 80.dp else 0.dp)
         val previousScroll = remember { mutableIntStateOf(scrollState.value) }

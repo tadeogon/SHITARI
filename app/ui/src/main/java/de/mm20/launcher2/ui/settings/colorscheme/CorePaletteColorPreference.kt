@@ -39,6 +39,7 @@ import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.colorpicker.HctColorPicker
 import de.mm20.launcher2.ui.component.colorpicker.rememberHctColorPickerState
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
+import de.mm20.launcher2.ui.theme.card
 
 @Composable
 fun CorePaletteColorPreference(
@@ -58,7 +59,7 @@ fun CorePaletteColorPreference(
             .clickable(
                 onClick = { showDialog = true },
             )
-            .background(MaterialTheme.colorScheme.surfaceBright)
+            .background(MaterialTheme.colorScheme.card)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

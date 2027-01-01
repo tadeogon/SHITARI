@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.settings.unitconverter
 
+import androidx.compose.ui.draw.clip
+import de.mm20.launcher2.ui.ktx.withCorners
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
+import de.mm20.launcher2.ui.theme.page
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -51,6 +54,13 @@ fun UnitConverterHelpSettingsScreen() {
             }
             items(availableUnits.getOrNull(i)?.size ?: 0) {
                 val unit = availableUnits[i].getOrNull(it) ?: return@items
+                val isFirst = it == 0
+                val isLast = it == availableUnits[i].lastIndex
+                Box(
+                    Modifier.clip(
+                        MaterialTheme.shapes.medium.withCorners(isFirst, isFirst, isLast, isLast)
+                    )
+                ) {
                 Preference(
                     title = unit.formatName(LocalContext.current, 1.0),
                     controls = {
@@ -59,10 +69,11 @@ fun UnitConverterHelpSettingsScreen() {
                                 .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.extraSmall),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(unit.symbol, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Text(unit.symbol, modifier = Modifier.padding(horizontal = 10.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         }
                     },
                 )
+                }
             }
         }
     }
@@ -71,7 +82,7 @@ fun UnitConverterHelpSettingsScreen() {
 @Composable
 private fun DimensionHeader(dimension: Dimension) {
     Row(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer).fillMaxWidth()
+        modifier = Modifier.background(MaterialTheme.colorScheme.page).fillMaxWidth()
             .padding(start = 8.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

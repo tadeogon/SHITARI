@@ -317,7 +317,7 @@ fun AppItem(
                                 val iconSizePx = 32.dp.toPixels()
 
                                 val icon by
-                                remember {
+                                remember(shortcut.key) {
                                     viewModel.getChildIcon(
                                         shortcut,
                                         iconSizePx.toInt()

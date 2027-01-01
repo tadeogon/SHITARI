@@ -63,31 +63,16 @@ class BatteryPartProvider(
         batteryInfo?.let {
 
             if (!compactLayout) {
-                Row(
-                    Modifier.padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        painter = painterResource(getBatteryIcon(it)),
-                        modifier = Modifier.alignByBaseline(),
-                        contentDescription = null
-                    )
-                    Text(
-                        modifier = Modifier.padding(start = 8.dp).alignByBaseline(),
-                        text = formatPercent(it.level.toFloat()),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    if (it.charging) {
-                        Text(
-                            modifier = Modifier.padding(start = 8.dp).alignByBaseline(),
-                            text = it.fullIn?.let {
-                                val m = (it / 60000).toInt()
-                                pluralStringResource(R.plurals.battery_part_remaining_charge_time, m, m)
-                            } ?: stringResource(R.string.battery_part_charging),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
+                ClockLine(
+                    icon = getBatteryIcon(it),
+                    text = formatPercent(it.level.toFloat()),
+                    detail = if (it.charging) {
+                        it.fullIn?.let {
+                            val m = (it / 60000).toInt()
+                            pluralStringResource(R.plurals.battery_part_remaining_charge_time, m, m)
+                        } ?: stringResource(R.string.battery_part_charging)
+                    } else null,
+                )
             }
             if (compactLayout) {
                 Row(
